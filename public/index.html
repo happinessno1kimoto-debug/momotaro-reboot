@@ -57,7 +57,7 @@ button{font:inherit;cursor:pointer;border:0}
     <p class="lead">2089年、ネオ・オカヤマ。鬼に操られた犬・猿・キジを倒し、きびだんごで仲間にして、鬼ヶ島の鬼王を討て。</p>
     <div class="seg" id="diff" role="group" aria-label="難易度"></div>
     <div class="chs" id="chs"></div>
-    <div class="row"><button class="btn sub" id="helpBtn">操作方法</button><button class="btn sub" id="bgmBtn">音の設定</button><button class="btn sub" id="resetBtn">記録を消す</button></div>
+    <div class="row"><button class="btn sub" id="helpBtn">操作方法</button><button class="btn sub hidden" id="endBtn">エンディング</button><button class="btn sub" id="bgmBtn">音の設定</button><button class="btn sub" id="resetBtn">記録を消す</button></div>
     <div class="note" id="saveNote"></div>
   </div>
 </div>
@@ -171,6 +171,25 @@ button{font:inherit;cursor:pointer;border:0}
 #rot{position:fixed;inset:0;z-index:60;background:var(--paper);color:var(--ink);display:none;place-items:center;text-align:center;padding:30px;font-weight:900}
 @media (orientation:portrait) and (pointer:coarse){body.playing #rot{display:grid}}
 </style>
+<style>
+#movie{position:fixed;inset:0;z-index:45;background:#0d0810;overflow:hidden;transition:background 1s;color:#fff}
+#mvC{position:absolute;inset:0;width:100%;height:100%}
+#mvVid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s}
+#mvStage{position:absolute;inset:0}
+.mi{position:absolute;bottom:4vh;transform-origin:50% 100%;opacity:0;transition:opacity 1s,transform 1.6s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 10px 18px rgba(0,0,0,.45))}
+#mvCap{position:absolute;left:50%;bottom:max(18px,var(--sb));transform:translateX(-50%);width:min(860px,92vw);display:flex;gap:12px;align-items:center;background:rgba(13,8,16,.62);border-radius:16px;padding:10px 16px;opacity:0;transition:opacity .4s}
+#mvCap img{width:52px;height:52px;border-radius:12px;object-fit:cover;background:#fff;flex:none}
+#mvCap b{display:block;color:var(--pk2);font-size:13px}#mvCap span{font-size:clamp(15px,2.3vw,20px);line-height:1.5}
+#mvTitle{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;opacity:0;transition:opacity 1s;pointer-events:none}
+#mvTitle h2{margin:0;font-size:clamp(28px,5.5vw,60px);line-height:1.1;text-shadow:0 0 24px var(--pk),0 3px 0 #000}#mvTitle p{margin:10px 0 0;font-size:clamp(14px,2vw,18px);opacity:.9}
+#mvCred{position:absolute;left:0;right:0;top:100%;text-align:center;line-height:2.1;font-size:clamp(14px,2vw,18px)}
+#mvCred h3{font-family:"Dela Gothic One",sans-serif;font-size:clamp(24px,4vw,40px);margin:0 0 30px;color:var(--pk2)}#mvCred small{display:block;opacity:.7;font-size:12px;margin-top:14px}
+#mvSkip{position:absolute;right:max(14px,var(--sr));top:max(12px,var(--st));background:rgba(255,255,255,.16);color:#fff;border-radius:999px;padding:8px 16px;font-weight:900;min-height:40px;z-index:2}
+.card{touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}#ov{overflow-y:auto;touch-action:pan-y}
+.endcard{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;text-align:left}.endcard img{max-height:min(42vh,260px)}
+@media (max-height:500px){.card{padding:14px 18px}.card h2{font-size:24px}.endcard img{max-height:52vh}.card table{margin:6px 0}}
+</style>
+<div id="movie" class="hidden"><canvas id="mvC"></canvas><video id="mvVid" muted playsinline preload="auto"></video><div id="mvStage"></div><div id="mvTitle"></div><div id="mvCred"></div><div id="mvCap"><img id="mvFace" alt=""><div><b id="mvName"></b><span id="mvLine"></span></div></div><button id="mvSkip">スキップ ▶▶</button></div>
 <div id="dlg" class="hidden"><div class="dbox"><img id="dImg" alt=""><div style="flex:1"><div class="dname" id="dName"></div><div class="dtext" id="dText"></div><div class="dnext">タップ / Enter で次へ</div></div></div></div>
 <div id="ov" class="ov hidden"><div class="card" id="ovCard"></div></div>
 <div id="loading">読み込み中…</div>
@@ -538,6 +557,7 @@ function renderTitle(){
  $('chs').innerHTML=CHAPTERS.map(c=>{const lock=c.n>save.cleared+1;const b=save.best[c.n+'_'+save.diff]||(save.diff==='easy'?save.best[c.n]:null);
   return `<button class="ch" data-ch="${c.n}" ${lock?'disabled':''}><img src="${P[c.face]}" alt=""><span><b>${c.n<5?c.n+'章':'終章'}　${c.title}</b><small>${c.place}${b?'　ベスト '+b.rank+'（'+b.ko+'体）':''}</small></span><span class="go">${lock?'🔒':'▶'}</span></button>`;}).join('');
  $('diff').innerHTML=Object.keys(DIFF).map(k=>`<button data-d="${k}" class="${k===save.diff?'on':''}" aria-pressed="${k===save.diff}">${DIFF[k].name}</button>`).join('');
+ $('endBtn').classList.toggle('hidden',!(save.ends&&Object.keys(save.ends).length));
  $('saveNote').textContent=save.cleared?`クリア済み：${save.cleared}章`:'記録はこのブラウザだけに保存されます';
 }
 $('chs').addEventListener('click',e=>{const b=e.target.closest('.ch');if(!b||b.disabled)return;audio();goFull();startChapter(+b.dataset.ch);});
@@ -979,7 +999,7 @@ function drawMini(){const W=132,s=W/(2*H);const X=x=>(-x+H)*s,Y=z=>(-z+H)*s;mctx
  mctx.save();mctx.translate(X(pl.x),Y(pl.z));mctx.rotate(-(camYaw)+PI);mctx.fillStyle='#fff';mctx.beginPath();mctx.moveTo(0,-6);mctx.lineTo(4,4);mctx.lineTo(-4,4);mctx.fill();mctx.restore();}
 
 /* ---------- flow ---------- */
-function startChapter(n){CH=n;const C=CHAPTERS[n-1];hideOv();clearWorld();WINDMILLS.length=0;buildWorld(C);
+function startChapter(n){CH=n;if(n===5)preloadEnding();const C=CHAPTERS[n-1];hideOv();clearWorld();WINDMILLS.length=0;buildWorld(C);
  KO=0;combo=0;maxCombo=0;nextMile=30;elapsed=0;bossPhase=false;finalEvt=null;nipDone=false;clearing=false;WAVES.forEach(w=>scene.remove(w.m));WAVES.length=0;
  newPlayer();if(n>1)addBuddy('inu');if(n>2)addBuddy('saru');if(n>3)addBuddy('kiji');
  camPos.set(pl.x,6,pl.z-9);camLook.set(pl.x,1.6,pl.z);
@@ -996,12 +1016,85 @@ stopBgm();bgmSrc='';try{bgm.currentTime=0;}catch(e){}hideOv();state='title';paus
 function rankOf(){const t=elapsed;let r='C';if(KO>=150)r='B';if(KO>=280)r='A';if(KO>=400&&t<900)r='S';return r;}
 function chapterClear(){state='result';unlockPointer();const r=rankOf();save.cleared=Math.max(save.cleared,CH);const bk=CH+'_'+save.diff;const b=save.best[bk];if(!b||KO>b.ko)save.best[bk]={ko:KO,rank:r};writeSave();
  const m=Math.floor(elapsed/60),s=Math.floor(elapsed%60);
- if(CH===5){showOv(`<img src="${P.key}" alt="" style="max-height:34vh"><h2 class="dg">ネオ・オカヤマに光が戻った</h2><p>鬼王ラセツは人の姿に戻り、タカラ・コアは街へ返された。<br>桃太郎と三匹の旅は、ここでひと区切り。</p><table><tr><td>撃破数</td><td>${KO}</td></tr><tr><td>最大コンボ</td><td>${maxCombo}</td></tr><tr><td>時間</td><td>${m}分${s}秒</td></tr></table><p class="note">難易度：${D.name}</p><p class="dg" style="font-size:28px;color:var(--pk)">THE END</p><button class="btn" data-a="title">タイトルへ</button>`);return;}
+ if(CH===5){playEnding(save.diff,{ko:KO,combo:maxCombo,time:`${m}分${s}秒`});return;}
  showOv(`<h2 class="dg">${CH}章 クリア！</h2><p class="note">難易度：${D.name}</p><div class="rank">${r}</div><table><tr><td>撃破数</td><td>${KO}</td></tr><tr><td>最大コンボ</td><td>${maxCombo}</td></tr><tr><td>時間</td><td>${m}分${s}秒</td></tr></table><div class="row" style="justify-content:center"><button class="btn" data-a="next">次の章へ</button><button class="btn sub" data-a="title">タイトルへ</button></div>`);}
 function gameOver(){if(state!=='play')return;state='over';unlockPointer();stopBgm();setTimeout(()=>showOv(`<h2 class="dg">桃太郎は倒れた…</h2><p>撃破数 ${KO}。きびだんご（B）でこまめに回復しよう。</p><div class="row" style="justify-content:center"><button class="btn" data-a="retry">もう一度</button><button class="btn sub" data-a="title">タイトルへ</button></div>`),700);}
 function pauseGame(){if(state!=='play'||paused)return;paused=true;unlockPointer();stopBgm();showOv(`<h2 class="dg">一時停止</h2><p class="note">難易度：${D.name}</p>${soundHtml()}${HELP}<div class="row" style="justify-content:center"><button class="btn" data-a="resume">再開</button><button class="btn sub" data-a="title">タイトルへ</button></div>`);}
 $('pauseBtn').addEventListener('click',pauseGame);
 
+/* ---------- ending movie ---------- */
+const SC={
+ e01:{bg:'radial-gradient(circle at 50% 45%,#5a1a6a,#0d0810 72%)',fx:'fire',art:[['rasetsu_o','50%','82vh','zoom']],cap:[['','鬼王ラセツの体から、紫の光が抜けていく――']]},
+ e02:{bg:'radial-gradient(circle at 50% 30%,#ffe9a8,#7a3a8a 45%,#140a1a 80%)',fx:'rise',art:[['rasetsu','50%','70vh','up']],cap:[['','タカラ・コアの光が、静かに街へ還っていく。']]},
+ e03:{bg:'linear-gradient(#070b24,#2a1f5a 62%,#ff8fb3)',fx:'city',art:[],cap:[['','ネオ・オカヤマに、光が戻った。']]},
+ e04:{bg:'linear-gradient(#ffb3c9,#ffe6cf)',fx:'petal',art:[['kiji_w','50%','28vh','down',{top:'3vh'}],['inu','21%','44vh','left'],['saru','79%','50vh','right'],['momo','50%','60vh','up']],cap:[['inu','へへっ、オレの鼻のおかげだな！'],['saru','ボクのハッキングもね。'],['kiji','…悪くない旅だった。']]},
+ e05:{bg:'linear-gradient(#ffd79a,#ff9a5a)',fx:'petal',art:[['jiji','19%','62vh','left'],['baba','81%','62vh','right'],['momo','50%','54vh','up'],['dango','50%','16vh','down',{top:'6vh'}]],cap:[['baba','おかえり、桃太郎。きびだんご、たくさん作っておいたよ。'],['jiji','よくやった。…まあ、わしの装備のおかげじゃがな。'],['momo','ただいま！']]},
+ e06:{bg:'linear-gradient(#2a0c14,#8e1b2c)',fx:'ember',art:[['goki','19%','66vh','left'],['hyoga','81%','66vh','right'],['rasetsu','50%','62vh','up']],cap:[['rasetsu','…俺たちは、この街に償いをしたい。'],['goki','力仕事なら任せろ！ ガハハ！'],['hyoga','兄者が行くなら、私も行く。'],['momo','一緒に、街を守ろう。']]},
+ e07:{bg:'linear-gradient(#0a1440,#3a1a5a)',fx:'lantern',art:[['jiji','7%','34vh','up'],['baba','17%','34vh','up'],['goki','28%','40vh','up'],['inu','39%','28vh','up'],['momo','50%','40vh','up'],['rasetsu','61%','42vh','up'],['saru','72%','32vh','up'],['hyoga','83%','40vh','up'],['kiji','93%','34vh','up'],['dango','50%','14vh','down',{top:'5vh'}]],cap:[['dango','みんなで、きびだんごの宴だー！'],['','街じゅうに、笑い声が響いた。']]},
+ e08:{bg:'radial-gradient(circle at 50% 40%,#1a3a5a,#05080f 75%)',fx:'stars',art:[['momo','30%','56vh','left'],['rasetsu','70%','60vh','right']],cap:[['','研究所の奥で、古い記録が見つかった。'],['','プロジェクト・ピーチ――二つの命は、同じ日に、同じ桃から生まれた。'],['rasetsu','…お前が、弟だったとはな。'],['momo','兄さん。これからは、一緒だ。']]},
+ e09:{bg:'linear-gradient(#ff6a3a,#ffc56b 55%,#ffe6cf)',fx:'petal',art:[['momo','42%','56vh','up'],['rasetsu','60%','61vh','up']],cap:[['','日本一の兄弟が、並んで夕日を見ていた。']]},
+ e10:{bg:'#000',fx:'none',art:[['oni','50%','38vh','zoom',{dark:1}]],cap:[['','研究所の地下深く――'],['','もう一つのカプセルが、目を覚ました。']]}};
+const ENDS={easy:{name:'END 1 ― ただいま',list:['e01','e02','e03','e04','e05'],hint:'「ふつう」でクリアすると、別のエンディングが見られます。'},
+ normal:{name:'END 2 ― きびだんごの宴',list:['e01','e02','e03','e04','e06','e07'],hint:'「むずかしい」でクリアすると、本当の結末が…'},
+ hard:{name:'TRUE END ― 日本一の兄弟',list:['e01','e02','e03','e04','e06','e08','e09','e07'],post:'e10',hint:''}};
+const ART=['momo','inu','saru','kiji','kiji_w','rasetsu','rasetsu_o','goki','hyoga','jiji','baba','dango','oni'];
+let artLoaded=false;function preloadEnding(){if(artLoaded)return;artLoaded=true;ART.forEach(k=>{const i=new Image();i.src='ending/'+k+'.webp';});}
+const MV={skip:false,next:null,fx:'none',P:[],lit:0,city:null};
+function mvWait(ms){return new Promise(res=>{if(MV.skip)return res();const t=setTimeout(()=>{MV.next=null;res();},ms);MV.next=()=>{clearTimeout(t);MV.next=null;res();};});}
+$('movie').addEventListener('pointerdown',e=>{if(e.target.id==='mvSkip')return;MV.next&&MV.next();});
+$('mvSkip').addEventListener('click',e=>{e.stopPropagation();MV.skip=true;MV.next&&MV.next();});
+const hasClip={};
+async function probeClips(ids){await Promise.all(ids.map(async id=>{if(id in hasClip)return;try{const r=await fetch('ending/'+id+'.mp4',{method:'HEAD'});hasClip[id]=r.ok&&/video/.test(r.headers.get('content-type')||'');}catch(e){hasClip[id]=false;}}));}
+function mvCap(who,text){const c=$('mvCap');if(!text){c.style.opacity=0;return;}$('mvFace').style.display=who?'block':'none';if(who)$('mvFace').src=P[who];$('mvName').textContent=who?NAMES[who]:'';$('mvLine').textContent=text;c.style.opacity=1;}
+function mvTitle(h,p){const t=$('mvTitle');if(!h){t.style.opacity=0;return;}t.innerHTML='';const a=document.createElement('h2');a.className='dg';a.textContent=h;t.appendChild(a);if(p){const b=document.createElement('p');b.textContent=p;t.appendChild(b);}t.style.opacity=1;}
+function mvArt(list){const st=$('mvStage');st.innerHTML='';list.forEach(([k,x,h,from,o],i)=>{o=o||{};const im=document.createElement('img');im.className='mi';im.src='ending/'+k+'.webp';im.alt='';im.style.height=h;im.style.left=x;
+  if(o.top){im.style.top=o.top;im.style.bottom='auto';}if(o.dark)im.style.filter='brightness(.18) drop-shadow(0 0 18px #ff2040)';
+  const T0={left:'translate(-50%,0) translateX(-40vw)',right:'translate(-50%,0) translateX(40vw)',up:'translate(-50%,0) translateY(12vh)',down:'translate(-50%,0) translateY(-12vh)',zoom:'translate(-50%,0) scale(.8)'}[from]||'translate(-50%,0)';
+  im.style.transform=T0;st.appendChild(im);setTimeout(()=>{im.style.opacity=1;im.style.transform=from==='zoom'?'translate(-50%,0) scale(1.06)':'translate(-50%,0)';},120+i*260);});}
+async function mvScene(id){if(MV.skip)return;const S=SC[id];$('movie').style.background=S.bg;MV.fx=S.fx;MV.P=[];MV.lit=0;mvTitle('');mvCap('','');
+ const v=$('mvVid');let total;
+ if(hasClip[id]){$('mvStage').innerHTML='';v.src='ending/'+id+'.mp4';v.currentTime=0;try{await v.play();}catch(e){}v.style.opacity=1;total=8000;}
+ else{v.style.opacity=0;v.removeAttribute('src');mvArt(S.art);total=Math.max(4200,S.cap.length*2900);}
+ await mvWait(700);const per=(total-700)/S.cap.length;
+ for(const [w,t] of S.cap){if(MV.skip)break;mvCap(w,t);await mvWait(per);}
+ mvCap('','');$('mvStage').querySelectorAll('.mi').forEach(m=>m.style.opacity=0);await mvWait(500);}
+async function mvCredits(){if(MV.skip)return;$('movie').style.background='#0d0810';MV.fx='petal';$('mvStage').innerHTML='';$('mvVid').style.opacity=0;
+ const c=$('mvCred');c.innerHTML=`<h3>モモタロウ・リブート</h3>企画・原作<br><b>木元</b><br><br>キャラクターデザイン<br><b>木元</b><br><br>音楽<br><b>木元</b><br><br>ゲームデザイン・プログラム<br><b>Claude</b><br><br>もとになったゲーム<br><b>ランブル・ワールド 3D</b><br><br>Special Thanks<br><b>遊んでくれた あなた</b><small>© 2026 木元</small>`;
+ const H2=c.offsetHeight+innerHeight;c.style.transition='none';c.style.transform='translateY(0)';void c.offsetWidth;c.style.transition='transform 16s linear';c.style.transform=`translateY(-${H2}px)`;await mvWait(16200);c.style.transition='none';c.style.transform='translateY(0)';c.innerHTML='';}
+async function playEnding(diff,stats){const E=ENDS[diff]||ENDS.easy;preloadEnding();MV.skip=false;state='ending';unlockPointer();
+ $('hud').classList.add('hidden');$('touch').classList.add('hidden');hideOv();$('movie').classList.remove('hidden');mvResize();requestAnimationFrame(mvLoop);
+ if(save.bgm){bgmSrc='music/bgm1.mp3';bgm.src=bgmSrc;bgm.volume=save.vol;const p=bgm.play();if(p&&p.catch)p.catch(()=>{});}
+ await probeClips(E.list.concat(E.post?[E.post]:[]));
+ for(const id of E.list){if(MV.skip)break;await mvScene(id);}
+ if(!MV.skip){$('movie').style.background='radial-gradient(circle,#3a1030,#0d0810 70%)';MV.fx='petal';$('mvStage').innerHTML='';$('mvVid').style.opacity=0;mvTitle(E.name);await mvWait(3600);mvTitle('');await mvWait(600);}
+ await mvCredits();
+ if(E.post&&!MV.skip){await mvScene(E.post);mvTitle('To be continued…');await mvWait(3200);mvTitle('');}
+ const v=$('mvVid');try{v.pause();}catch(e){}v.removeAttribute('src');$('movie').classList.add('hidden');MV.fx='none';
+ save.ends=save.ends||{};save.ends[diff]=1;writeSave();
+ const imgSrc='ending/momo.webp';
+ if(stats){showOv(`<div class="endcard"><img src="${imgSrc}" alt=""><div><h2 class="dg">${E.name}</h2><p class="note">難易度：${DIFF[diff].name}</p><table><tr><td>撃破数</td><td>${stats.ko}</td></tr><tr><td>最大コンボ</td><td>${stats.combo}</td></tr><tr><td>時間</td><td>${stats.time}</td></tr></table>${E.hint?`<p class="note">${E.hint}</p>`:''}<div class="row"><button class="btn" data-a="title">タイトルへ</button></div></div></div>`);}
+ else toTitle();}
+const mvC=$('mvC'),mvX=mvC.getContext('2d');
+function mvResize(){const k=Math.min(window.devicePixelRatio||1,1.5);mvC.width=innerWidth*k;mvC.height=innerHeight*k;mvX.setTransform(k,0,0,k,0,0);MV.city=null;}
+addEventListener('resize',()=>{if(!$('movie').classList.contains('hidden'))mvResize();});
+function mvLoop(){if($('movie').classList.contains('hidden'))return;requestAnimationFrame(mvLoop);const W=innerWidth,Hh=innerHeight,x=mvX;x.clearRect(0,0,W,Hh);const fx=MV.fx;
+ if(fx==='city'){if(!MV.city){const b=[];let px=0;while(px<W){const w=30+Math.random()*70,h=Hh*(.18+Math.random()*.4);const win=[];for(let y=Hh-h+10;y<Hh-12;y+=14)for(let xx=px+6;xx<px+w-8;xx+=12)if(Math.random()<.7)win.push([xx,y,Math.random(),Math.random()<.2?'#7ef0ff':Math.random()<.3?'#ff8fb3':'#ffd98a']);b.push({px,w,h,win});px+=w+2;}MV.city=b;}
+  MV.lit=Math.min(1,MV.lit+.0045);x.fillStyle='rgba(255,240,200,.9)';x.beginPath();x.arc(W*.8,Hh*.2,28,0,TAU);x.fill();
+  for(const b of MV.city){x.fillStyle='#120c24';x.fillRect(b.px,Hh-b.h,b.w,b.h);for(const w of b.win){if(w[2]<MV.lit){x.fillStyle=w[3];x.fillRect(w[0],w[1],6,8);}}}}
+ const add=(n,f)=>{for(let i=0;i<n;i++)MV.P.push(f());};
+ if(fx==='petal'&&MV.P.length<90&&Math.random()<.6)add(1,()=>({x:Math.random()*W,y:-10,vx:rnd(-.4,.6),vy:rnd(.6,1.4),r:rnd(3,6),a:Math.random()*6,c:Math.random()<.6?'#ffa8c6':'#fff0f5',k:'p'}));
+ if(fx==='lantern'&&MV.P.length<40&&Math.random()<.12)add(1,()=>({x:Math.random()*W,y:Hh+20,vx:rnd(-.15,.15),vy:-rnd(.35,.8),r:rnd(6,12),a:Math.random()*6,c:'#ffb050',k:'l'}));
+ if((fx==='fire'||fx==='ember'||fx==='rise')&&MV.P.length<120&&Math.random()<.8)add(1,()=>({x:W*.5+rnd(-W*.35,W*.35),y:Hh+5,vx:rnd(-.3,.3),vy:-rnd(.8,2.4),r:rnd(1.5,4),a:0,c:fx==='fire'?'#c070ff':fx==='ember'?'#ff9a3c':'#ffe9a8',k:'f'}));
+ if(fx==='stars'&&MV.P.length<120)add(120,()=>({x:Math.random()*W,y:Math.random()*Hh*.8,vx:0,vy:0,r:rnd(.6,1.8),a:Math.random()*6,c:'#cfe6ff',k:'s'}));
+ for(let i=MV.P.length-1;i>=0;i--){const p=MV.P[i];p.x+=p.vx;p.y+=p.vy;p.a+=.03;if(p.k==='p')p.x+=Math.sin(p.a)*.6;
+  if(p.y>Hh+20||p.y<-30){MV.P.splice(i,1);continue;}
+  x.globalAlpha=p.k==='s'?.4+.6*Math.abs(Math.sin(p.a)):p.k==='f'?Math.max(0,Math.min(1,(p.y/Hh))):1;
+  if(p.k==='l'){const g=x.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r*3);g.addColorStop(0,'rgba(255,200,120,.9)');g.addColorStop(1,'rgba(255,140,60,0)');x.fillStyle=g;x.beginPath();x.arc(p.x,p.y,p.r*3,0,TAU);x.fill();x.fillStyle=p.c;x.fillRect(p.x-p.r*.6,p.y-p.r,p.r*1.2,p.r*1.6);}
+  else if(p.k==='p'){x.fillStyle=p.c;x.beginPath();x.ellipse(p.x,p.y,p.r,p.r*.55,p.a,0,TAU);x.fill();}
+  else{x.fillStyle=p.c;x.beginPath();x.arc(p.x,p.y,p.r,0,TAU);x.fill();}}
+ x.globalAlpha=1;}
+$('endBtn').onclick=()=>{const e=save.ends||{};showOv(`<h2 class="dg">エンディング鑑賞</h2><div class="row" style="justify-content:center;margin:12px 0">${Object.keys(ENDS).map(k=>e[k]?`<button class="btn" data-end="${k}">${ENDS[k].name}</button>`:`<button class="btn sub" disabled>？？？（${DIFF[k].name}でクリア）</button>`).join('')}</div><button class="btn sub" data-a="close">閉じる</button>`);};
+$('ov').addEventListener('click',e=>{const b=e.target.closest('[data-end]');if(!b)return;audio();goFull();$('title').classList.add('hidden');playEnding(b.dataset.end,null);});
 /* ---------- input ---------- */
 const K={};
 addEventListener('keydown',e=>{if(e.repeat)return;K[e.code]=true;audio();
@@ -1054,7 +1147,7 @@ function loop(now){requestAnimationFrame(loop);let dt=Math.min(.05,(now-last)/10
  if(pl){posePlayer();updCamera(dt);renderEnemies();if(state==='play')updHud(dt);}
  renderer.render(scene,camera);}
 renderTitle();$('loading').classList.add('hidden');requestAnimationFrame(loop);
-window.__game={link:()=>linkPress(),give:()=>pressGive(),get BUDS(){return BUDS},get fin(){return finalEvt},get state(){return state},start:startChapter,get pl(){return pl},get EN(){return EN},get BOSSES(){return BOSSES},press:{atk:pressAtk,chg:pressChg,mus:pressMus},triggerBoss:()=>{for(const b of BASES)if(b.owner==='enemy')captureBase(b);},skipDialog:()=>{while(!$('dlg').classList.contains('hidden'))showLine();}};
+window.__game={ending:(d)=>playEnding(d,{ko:1,combo:1,time:'1分'}),link:()=>linkPress(),give:()=>pressGive(),get BUDS(){return BUDS},get fin(){return finalEvt},get state(){return state},start:startChapter,get pl(){return pl},get EN(){return EN},get BOSSES(){return BOSSES},press:{atk:pressAtk,chg:pressChg,mus:pressMus},triggerBoss:()=>{for(const b of BASES)if(b.owner==='enemy')captureBase(b);},skipDialog:()=>{while(!$('dlg').classList.contains('hidden'))showLine();}};
 }
 </script>
 </body>
