@@ -87,7 +87,11 @@ button{font:inherit;cursor:pointer;border:0}
 .bud .ic img{width:100%;height:100%;object-fit:cover}
 .bud .cd{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.6)}
 .bud .key{position:absolute;right:2px;top:1px;background:var(--ink);border-radius:5px;padding:0 4px;font-size:11px}
-.bud .bond{height:6px;background:rgba(0,0,0,.5);border-radius:4px;margin-top:3px;overflow:hidden}.bud .bond i{display:block;height:100%;background:#7ef0ff;width:0}
+.bud .bond{position:relative;height:12px;background:rgba(0,0,0,.6);border:2px solid #fff;border-radius:6px;margin-top:4px;overflow:hidden}.bud .bond i{display:block;height:100%;background:linear-gradient(90deg,#3bb8ff,#b8f6ff);width:0;transition:width .15s}
+.bud.full .bond i{background:linear-gradient(90deg,#ffb020,#fff3a0)}.bud .bond b{position:absolute;inset:0;font-size:9px;line-height:9px;text-align:center;color:#1e1e24;display:none}.bud.full .bond b{display:block}
+.bud.full .ic{animation:glow .7s infinite alternate}@keyframes glow{from{box-shadow:0 0 6px #ffd36b}to{box-shadow:0 0 22px #ffd36b,0 0 0 3px #ffd36b}}
+#linkHint{position:absolute;left:calc(12px + var(--sl));bottom:calc(112px + var(--sb));background:linear-gradient(90deg,#ffb020,#ff5c93);color:#fff;font-weight:900;padding:6px 14px;border-radius:999px;font-size:15px;box-shadow:0 0 16px #ffd36b;animation:glow .7s infinite alternate}
+.musReady{position:absolute;left:calc(76px + var(--sl));top:calc(66px + var(--st));font-size:12px;font-weight:900;color:#1e1e24;background:#ffd36b;border-radius:6px;padding:0 8px;animation:glow .6s infinite alternate}
 .bud.full .ic{box-shadow:0 0 12px #7ef0ff;border-color:#7ef0ff}
 .bud .ctrl{position:absolute;left:0;top:0;right:0;height:0;background:rgba(200,0,40,.55)}
 #prompt{position:absolute;left:50%;bottom:calc(120px + var(--sb));transform:translateX(-50%);background:rgba(255,92,147,.92);padding:8px 18px;border-radius:999px;font-size:15px;white-space:nowrap}
@@ -109,7 +113,7 @@ button{font:inherit;cursor:pointer;border:0}
   <canvas id="mini" width="132" height="132"></canvas>
   <button id="pauseBtn" aria-label="一時停止">II</button>
   <div id="combo"><span id="comboN">0</span><small>HITS</small></div>
-  <div id="buds"></div>
+  <div id="buds"></div><div id="linkHint" class="hidden"></div><div id="musReady" class="musReady hidden"></div>
   <div id="prompt" class="hidden"></div>
   <div id="toast"></div>
   <div id="hurt"></div><div id="lines"></div><div id="flash"></div>
@@ -124,6 +128,8 @@ button{font:inherit;cursor:pointer;border:0}
 #joy{position:absolute;width:120px;height:120px;border-radius:50%;border:3px solid rgba(255,255,255,.45);background:rgba(0,0,0,.18);display:none}
 #joy i{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.75)}
 .tb{position:absolute;pointer-events:auto;border-radius:50%;background:rgba(30,20,34,.55);border:3px solid rgba(255,255,255,.7);color:#fff;font-weight:900;font-size:13px;display:grid;place-items:center;touch-action:none}
+.tb.ready{animation:pulseB .6s infinite alternate;border-color:#ffd36b}@keyframes pulseB{from{box-shadow:0 0 6px #ffd36b}to{box-shadow:0 0 22px #ffd36b;transform:scale(1.07)}}
+#touch,#touch *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .tb.on{background:rgba(255,92,147,.8)}
 #tAtk{width:86px;height:86px;right:calc(26px + var(--sr));bottom:calc(30px + var(--sb));font-size:16px;background:rgba(255,92,147,.55)}
 #tChg{width:62px;height:62px;right:calc(122px + var(--sr));bottom:calc(24px + var(--sb))}
@@ -132,7 +138,7 @@ button{font:inherit;cursor:pointer;border:0}
 #tJmp{width:50px;height:50px;right:calc(196px + var(--sr));bottom:calc(22px + var(--sb))}
 #tGun{width:50px;height:50px;right:calc(188px + var(--sr));bottom:calc(84px + var(--sb))}
 #tDan{width:50px;height:50px;right:calc(178px + var(--sr));bottom:calc(144px + var(--sb))}
-#tLink{width:56px;height:56px;right:calc(108px + var(--sr));bottom:calc(168px + var(--sb));background:rgba(60,160,190,.6)}
+#tLink{width:58px;height:58px;right:calc(206px + var(--sr));top:calc(132px + var(--st));background:rgba(60,160,190,.6)}
 #tGive{width:76px;height:76px;left:50%;bottom:calc(40px + var(--sb));transform:translateX(-50%);border-radius:18px;background:rgba(255,92,147,.85)}
 .tbud{position:absolute;pointer-events:auto;width:52px;height:52px;border-radius:12px;overflow:hidden;border:3px solid #fff;top:calc(152px + var(--st))}
 .tbud img{width:100%;height:100%;object-fit:cover}
@@ -523,7 +529,7 @@ $('chs').addEventListener('click',e=>{const b=e.target.closest('.ch');if(!b||b.d
 $('diff').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;save.diff=b.dataset.d;D=DIFF[save.diff];writeSave();renderTitle();});
 $('bgmBtn').onclick=()=>{audio();showOv(`<h2 class="dg">音の設定</h2>${soundHtml()}<button class="btn" data-a="close">閉じる</button>`);};
 $('resetBtn').onclick=()=>{save={cleared:0,best:{},diff:save.diff,bgm:save.bgm,vol:save.vol};writeSave();renderTitle();};
-const HELP=`<div class="help"><b>WASD</b><span>移動（マウスで視点。画面クリックで視点ロック）</span><b>左クリック / J</b><span>通常攻撃（連打で6段）</span><b>右クリック / K</b><span>チャージ攻撃（通常攻撃の回数で技が変わる）</span><b>V</b><span>桃源乱舞（ゲージ1本）</span><b>Shift / Space</b><span>回避 / ジャンプ（空中で攻撃すると下突き）</span><b>Q</b><span>銃（空を飛ぶ敵に）</span><b>B</b><span>きびだんごを食べる</span><b>E</b><span>きびだんごを渡す・投げる</span><b>Z X C</b><span>イヌタロウ / サルタロウ / キジタロウのスキル</span><b>F</b><span>連携技（きずなゲージ満タン）。全員満タンで長押し：日本一ノ太刀</span><b>Esc</b><span>一時停止</span></div>`;
+const HELP=`<div class="help"><b>WASD</b><span>移動（マウスで視点。画面クリックで視点ロック）</span><b>左クリック / J</b><span>通常攻撃（連打で6段）</span><b>右クリック / K</b><span>チャージ攻撃（通常攻撃の回数で技が変わる）</span><b>V</b><span>桃源乱舞（ゲージ1本）</span><b>Shift / Space</b><span>回避 / ジャンプ（空中で攻撃すると下突き）</span><b>Q</b><span>銃（空を飛ぶ敵に）</span><b>B</b><span>きびだんごを食べる</span><b>E</b><span>きびだんごを渡す・投げる</span><b>Z X C</b><span>イヌタロウ / サルタロウ / キジタロウのスキル</span><b>F</b><span>連携技（きずなゲージ満タンで使える）。3匹全員が満タンのときは日本一ノ太刀</span><b>Esc</b><span>一時停止</span></div>`;
 $('helpBtn').onclick=()=>showOv(`<h2 class="dg">操作方法</h2>${HELP}<p class="note">スマホは横向き。左側ドラッグで移動、右側ドラッグで視点、右下のボタンで攻撃。</p><button class="btn" data-a="close">閉じる</button>`);
 $('ov').addEventListener('input',e=>{const id=e.target.id,v=+e.target.value;if(id==='volB'){save.vol=v;bgm.volume=v;}else if(id==='volS'){save.se=v;if(SEG)SEG.gain.value=v;}else if(id==='volV')save.vv=v;else return;writeSave();});
 $('ov').addEventListener('change',e=>{if(e.target.id==='volS')sfx('heavy');if(e.target.id==='volV')say('momo','せいっ！',1);});
@@ -764,12 +770,13 @@ function skill(k){if(state!=='play'||paused)return;const b=BUDS.find(x=>x.key===
  if(k==='inu'){b.x=pl.x;b.z=pl.z;b.yaw=pl.yaw;b.dash=.5;sfx('big');}
  if(k==='saru'){for(const e of EN)if(!e.dead&&dist2(e.x,e.z,b.x,b.z)<110)e.stun=4;for(const B of BOSSES)if(B.alive&&dist2(B.x,B.z,b.x,b.z)<140)B.stun=1.5;ringFx(b.x,b.z,10,0xa6ff3b,.6);sfx('mus');}
  if(k==='kiji'){b.tx=pl.x+Math.sin(pl.yaw)*7;b.tz=pl.z+Math.cos(pl.yaw)*7;b.x=b.tx;b.z=b.tz;b.y=8;b.dive=.5;tele('ring',b.tx,b.tz,5,0,.5);}}
-let fHeld=0,fDown=false,nipDone=false;
+let nipDone=false;const allFull=()=>BUDS.length===3&&BUDS.every(b=>b.bond>=100);
+function linkPress(){if(state!=='play'||paused)return;if(allFull()||(finalEvt&&finalEvt.phase==='nippon')){if(!nippon())toast('きずなゲージが足りない',.8);}else linkShort();}
 function linkShort(){if(state!=='play'||paused||!BUDS.length)return;if(finalEvt&&finalEvt.phase==='ctrl')return;const b=BUDS.find(x=>x.bond>=100);if(!b){toast('きずなゲージが足りない',.8);return;}b.bond=0;toast(BINFO[b.key].link+'！',1.2);vo(b.key,'link',1);sfx('mus');
  if(b.key==='inu'){pl.mount=6;}
  if(b.key==='saru'){for(const e of EN)if(!e.dead)e.stun=5;for(const B of BOSSES)if(B.alive)B.stun=5;ringFx(pl.x,pl.z,40,0xa6ff3b,1);}
  if(b.key==='kiji'){pl.st='lift';pl.t=0;pl.inv=1.6;}}
-function nippon(){const all=BUDS.length===3&&BUDS.every(b=>b.bond>=100);if(!all)return false;BUDS.forEach(b=>b.bond=0);nipDone=true;vo('momo','nip',1);toast('日本一ノ太刀！！',2);sfx('boss');hitStop=.25;shake=1.2;
+function nippon(){if(finalEvt&&finalEvt.phase==='nippon')BUDS.forEach(b=>b.bond=100);if(!allFull())return false;BUDS.forEach(b=>b.bond=0);nipDone=true;vo('momo','nip',1);toast('日本一ノ太刀！！',2);sfx('boss');hitStop=.25;shake=1.2;
  pillarFx(pl.x,pl.z,0xffd040,1.5,4,30);ringFx(pl.x,pl.z,24,0xffd040,1.2);burst(pl.x,2,pl.z,60,0xffd040,16,.3);
  strike(pl.x,pl.z,20,0,PI,999,14,10,'nippon',{air:1,bossMul:2});for(const b of BOSSES)if(b.alive&&!b.downed)hitBoss(b,b.hp+10,'nippon');if(finalEvt)finalEvt.phase='done';return true;}
 
@@ -777,9 +784,9 @@ function nippon(){const all=BUDS.length===3&&BUDS.every(b=>b.bond>=100);if(!all)
 let giveHold=false;
 function updGive(dt){let txt=null;
  const down=BOSSES.find(b=>b.downed&&b.recruit);
- if(down&&dist2(down.x,down.z,pl.x,pl.z)<16){txt=`きびだんごを渡す（${TOUCH?'渡すボタン':'E'}長押し）`;if(giveHold){pl.giveT+=dt;txt+=' '+'■'.repeat(Math.min(5,pl.giveT/1*5|0));if(pl.giveT>=1){pl.giveT=0;giveHold=false;recruitDone(down);}}else pl.giveT=0;}
+ if(down&&dist2(down.x,down.z,pl.x,pl.z)<16){txt=TOUCH?'「渡す」ボタンで きびだんごを渡す':'E長押しで きびだんごを渡す';if(giveHold){pl.giveT+=dt;txt+=' '+'■'.repeat(Math.min(5,pl.giveT/1*5|0));if(pl.giveT>=1){pl.giveT=0;giveHold=false;recruitDone(down);}}else pl.giveT=0;}else if(TOUCH)giveHold=false;
  if(finalEvt&&finalEvt.phase==='ctrl')txt=`仲間にきびだんごを投げろ！（${TOUCH?'渡すボタン':'E'}）`;
- if(finalEvt&&finalEvt.phase==='nippon')txt=`全員のきずなが最大！ ${TOUCH?'連携ボタンを長押し':'F長押し'}で日本一ノ太刀`;
+ if(finalEvt&&finalEvt.phase==='nippon'){BUDS.forEach(b=>b.bond=100);txt=`全員のきずなが最大！ ${TOUCH?'「日本一」ボタン':'Fキー'}で日本一ノ太刀`;}
  $('prompt').classList.toggle('hidden',!txt);if(txt)$('prompt').textContent=txt;
  $('tGive').classList.toggle('hidden',!(TOUCH&&txt&&(down||finalEvt&&finalEvt.phase==='ctrl')));}
 function pressGive(){if(state!=='play'||paused)return;giveHold=true;
@@ -924,7 +931,7 @@ function posePlayer(){const m=PM;m.root.position.set(pl.x,pl.y+(pl.mount>0?1.1:0
 
 /* ---------- HUD ---------- */
 let hudT=0;
-function buildBudsHud(){$('buds').innerHTML=BUDS.map(b=>`<div class="bud" id="bud_${b.key}"><div class="ic"><img src="${P[b.key]}" alt=""><div class="cd"></div><div class="ctrl"></div>${TOUCH?'':`<span class="key">${{inu:'Z',saru:'X',kiji:'C'}[b.key]}</span>`}</div><div class="bond"><i></i></div>${NAMES[b.key].slice(0,3)}</div>`).join('');
+function buildBudsHud(){$('buds').innerHTML=BUDS.map(b=>`<div class="bud" id="bud_${b.key}"><div class="ic"><img src="${P[b.key]}" alt=""><div class="cd"></div><div class="ctrl"></div>${TOUCH?'':`<span class="key">${{inu:'Z',saru:'X',kiji:'C'}[b.key]}</span>`}</div><div class="bond"><i></i><b>MAX</b></div>${NAMES[b.key].slice(0,3)}</div>`).join('');
  document.querySelectorAll('.tbud').forEach(n=>n.remove());if(TOUCH)BUDS.forEach((b,i)=>{const d=document.createElement('div');d.className='tbud';d.style.right=`calc(${18+i*60}px + var(--sr))`;d.innerHTML=`<img src="${P[b.key]}" alt="">`;d.addEventListener('pointerdown',e=>{e.preventDefault();skill(b.key);});$('touch').appendChild(d);});
  $('tLink').classList.toggle('hidden',!BUDS.length);}
 function updHud(dt){hudT-=dt;
@@ -933,6 +940,12 @@ function updHud(dt){hudT-=dt;
  if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').style.opacity=0;}
  if(hudT>0)return;hudT=.12;
  $('dangoN').textContent='🍡×'+pl.dango;$('ammoN').textContent='弾 '+pl.ammo;$('powN').textContent=pl.power>0?'力×2 '+Math.ceil(pl.power)+'s':'';
+ {const af=allFull(),any=BUDS.some(b=>b.bond>=100),mx=BUDS.reduce((m,b)=>Math.max(m,b.bond),0);const fin=finalEvt&&finalEvt.phase==='nippon';
+  const lk=$('tLink');lk.textContent=af||fin?'日本一':'連携';lk.classList.toggle('ready',any||fin);lk.style.background=af||fin?'linear-gradient(#ffd36b,#ff8a3c)':`conic-gradient(rgba(126,240,255,.85) ${mx}%,rgba(30,20,34,.55) 0)`;
+  const lh=$('linkHint');const showH=!TOUCH&&(any||fin);lh.classList.toggle('hidden',!showH);if(showH)lh.textContent=af||fin?'F：日本一ノ太刀！':'F：'+BINFO[BUDS.find(b=>b.bond>=100).key].link+' OK';
+  for(const b of BUDS){if(b.bond>=100&&!b.wf){b.wf=1;toast(NAMES[b.key]+' 連携OK！',1);sfx('get');}if(b.bond<100)b.wf=0;}
+  const mm=$('tMus'),mr=pl.mus>=100;mm.classList.toggle('ready',mr);mm.style.background=mr?'linear-gradient(#ffe08a,#d9a441)':`conic-gradient(rgba(255,211,107,.9) ${pl.mus}%,rgba(30,20,34,.55) 0)`;
+  const md=$('musReady');md.classList.toggle('hidden',!mr);if(mr)md.textContent=(TOUCH?'乱舞OK':'V：乱舞OK')+(pl.mus>=200?' ×2':'');}
  for(const b of BUDS){const n=$('bud_'+b.key);if(!n)continue;n.querySelector('.cd').style.height=(b.cd/BINFO[b.key].cd*100)+'%';n.querySelector('.bond i').style.width=b.bond+'%';n.classList.toggle('full',b.bond>=100);n.querySelector('.ctrl').style.height=(finalEvt&&finalEvt.phase==='ctrl'&&!b.freed?b.ctrl:0)+'%';}
  const bs=BOSSES.filter(b=>b.key!=='clone'&&(b.alive||b.downed));$('bossbar').innerHTML=bs.map(b=>`<div>${b.name}${b.rage?' 怒り':''}${b.vuln>0?' ／ スキ！':''}</div><div class="bar"><i style="width:${b.hp/b.mhp*100}%"></i></div>`).join('');
  drawMini();}
@@ -970,14 +983,14 @@ $('pauseBtn').addEventListener('click',pauseGame);
 
 /* ---------- input ---------- */
 const K={};
-addEventListener('keydown',e=>{if(e.repeat&&e.code!=='KeyF')return;K[e.code]=true;audio();
+addEventListener('keydown',e=>{if(e.repeat)return;K[e.code]=true;audio();
  if(!$('dlg').classList.contains('hidden')){if(e.code==='Enter'||e.code==='Space'){showLine();e.preventDefault();}return;}
  if(state!=='play')return;
  switch(e.code){case 'KeyJ':pressAtk();break;case 'KeyK':pressChg();break;case 'KeyV':pressMus();break;case 'ShiftLeft':case 'ShiftRight':pressDodge();break;case 'Space':pressJump();e.preventDefault();break;
   case 'KeyQ':pressGun();break;case 'KeyB':pressDango();break;case 'KeyE':pressGive();break;case 'KeyZ':skill('inu');break;case 'KeyX':skill('saru');break;case 'KeyC':skill('kiji');break;
-  case 'KeyF':if(!fDown){fDown=true;fHeld=0;}break;case 'Escape':pauseGame();break;}});
-addEventListener('keyup',e=>{K[e.code]=false;if(e.code==='KeyE')giveHold=false;if(e.code==='KeyF'){if(fDown&&fHeld<.5&&state==='play')linkShort();fDown=false;}});
-function updF(dt){if(fDown){fHeld+=dt;if(fHeld>=.6&&fHeld-dt<.6){if(!nippon()&&finalEvt&&finalEvt.phase==='nippon')toast('きずなゲージが足りない',.8);fDown=false;}}}
+  case 'KeyF':linkPress();break;case 'Escape':pauseGame();break;}});
+addEventListener('keyup',e=>{K[e.code]=false;if(e.code==='KeyE')giveHold=false;});
+function updF(dt){}
 const cv=renderer.domElement;let locked=false,dragBtn=false;
 function lockPointer(){if(TOUCH||state!=='play')return;try{const p=cv.requestPointerLock&&cv.requestPointerLock();if(p&&p.catch)p.catch(()=>{});}catch(e){}}
 function unlockPointer(){try{if(document.pointerLockElement)document.exitPointerLock();}catch(e){}}
@@ -1000,8 +1013,9 @@ let atkHold=false,atkRep=0,linkT=null;
 function tbtn(id,down,up){const n=$(id);n.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();audio();n.classList.add('on');down();});const u=e=>{n.classList.remove('on');if(up)up();};n.addEventListener('pointerup',u);n.addEventListener('pointercancel',u);n.addEventListener('pointerleave',u);}
 tbtn('tAtk',()=>{atkHold=true;pressAtk();},()=>atkHold=false);
 tbtn('tChg',pressChg);tbtn('tMus',pressMus);tbtn('tDge',pressDodge);tbtn('tJmp',pressJump);tbtn('tGun',pressGun);tbtn('tDan',pressDango);
-tbtn('tGive',pressGive,()=>giveHold=false);
-tbtn('tLink',()=>{fDown=true;fHeld=0;},()=>{if(fDown&&fHeld<.5)linkShort();fDown=false;});
+tbtn('tGive',pressGive);
+tbtn('tLink',linkPress);
+$('touch').addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('visibilitychange',()=>{if(document.hidden){stopBgm();try{SS&&SS.cancel();}catch(e){}try{AC&&AC.suspend();}catch(e){}pauseGame();}else{try{AC&&AC.resume();}catch(e){}}});
 
 /* ---------- loop ---------- */
@@ -1019,7 +1033,7 @@ function loop(now){requestAnimationFrame(loop);let dt=Math.min(.05,(now-last)/10
  if(pl){posePlayer();updCamera(dt);renderEnemies();if(state==='play')updHud(dt);}
  renderer.render(scene,camera);}
 renderTitle();$('loading').classList.add('hidden');requestAnimationFrame(loop);
-window.__game={get state(){return state},start:startChapter,get pl(){return pl},get EN(){return EN},get BOSSES(){return BOSSES},press:{atk:pressAtk,chg:pressChg,mus:pressMus},triggerBoss:()=>{for(const b of BASES)if(b.owner==='enemy')captureBase(b);},skipDialog:()=>{while(!$('dlg').classList.contains('hidden'))showLine();}};
+window.__game={link:()=>linkPress(),give:()=>pressGive(),get BUDS(){return BUDS},get fin(){return finalEvt},get state(){return state},start:startChapter,get pl(){return pl},get EN(){return EN},get BOSSES(){return BOSSES},press:{atk:pressAtk,chg:pressChg,mus:pressMus},triggerBoss:()=>{for(const b of BASES)if(b.owner==='enemy')captureBase(b);},skipDialog:()=>{while(!$('dlg').classList.contains('hidden'))showLine();}};
 }
 </script>
 </body>
