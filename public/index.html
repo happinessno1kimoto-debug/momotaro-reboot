@@ -1033,6 +1033,7 @@ const SC={
  e07:{bg:'linear-gradient(#0a1440,#3a1a5a)',fx:'lantern',art:[['jiji','7%','34vh','up'],['baba','17%','34vh','up'],['goki','28%','40vh','up'],['inu','39%','28vh','up'],['momo','50%','40vh','up'],['rasetsu','61%','42vh','up'],['saru','72%','32vh','up'],['hyoga','83%','40vh','up'],['kiji','93%','34vh','up'],['dango','50%','14vh','down',{top:'5vh'}]],cap:[['dango','みんなで、きびだんごの宴だー！'],['','街じゅうに、笑い声が響いた。']]},
  e08:{bg:'radial-gradient(circle at 50% 40%,#1a3a5a,#05080f 75%)',fx:'stars',art:[['momo','30%','56vh','left'],['rasetsu','70%','60vh','right']],cap:[['','研究所の奥で、古い記録が見つかった。'],['','プロジェクト・ピーチ――二つの命は、同じ日に、同じ桃から生まれた。'],['rasetsu','…お前が、弟だったとはな。'],['momo','兄さん。これからは、一緒だ。']]},
  e09:{bg:'linear-gradient(#ff6a3a,#ffc56b 55%,#ffe6cf)',fx:'petal',art:[['momo','42%','56vh','up'],['rasetsu','60%','61vh','up']],cap:[['','日本一の兄弟が、並んで夕日を見ていた。']]},
+ op:{bg:'#000',fx:'none',art:[],cap:[['','鬼王ラセツの体から、紫の光が抜けていく――',.3],['','タカラ・コアの光が、静かに街へ還っていく。',4.6],['','ネオ・オカヤマに、光が戻った。',11.5]]},
  e10:{bg:'#000',fx:'none',art:[['oni','50%','38vh','zoom',{dark:1}]],cap:[['','研究所の地下深く――'],['','もう一つのカプセルが、目を覚ました。']]}};
 const ENDS={easy:{name:'END 1 ― ただいま',list:['e01','e02','e03','e04','e05'],hint:'「ふつう」でクリアすると、別のエンディングが見られます。'},
  normal:{name:'END 2 ― きびだんごの宴',list:['e01','e02','e03','e04','e06','e07'],hint:'「むずかしい」でクリアすると、本当の結末が…'},
@@ -1053,7 +1054,8 @@ function mvArt(list){const st=$('mvStage');st.innerHTML='';list.forEach(([k,x,h,
   im.style.transform=T0;st.appendChild(im);setTimeout(()=>{im.style.opacity=1;im.style.transform=from==='zoom'?'translate(-50%,0) scale(1.06)':'translate(-50%,0)';},120+i*260);});}
 async function mvScene(id){if(MV.skip)return;const S=SC[id];$('movie').style.background=S.bg;MV.fx=S.fx;MV.P=[];MV.lit=0;mvTitle('');mvCap('','');
  const v=$('mvVid');let total;
- if(hasClip[id]){$('mvStage').innerHTML='';v.src='ending/'+id+'.mp4';v.currentTime=0;try{await v.play();}catch(e){}v.style.opacity=1;total=8000;}
+ if(hasClip[id]){$('mvStage').innerHTML='';v.src='ending/'+id+'.mp4';await new Promise(res=>{const done=()=>{v.removeEventListener('loadedmetadata',done);res();};v.addEventListener('loadedmetadata',done);setTimeout(done,3000);});try{v.currentTime=0;await v.play();}catch(e){}v.style.opacity=1;total=(isFinite(v.duration)&&v.duration>1?v.duration:8)*1000;
+  if(S.cap[0][2]!=null){let tt=0;for(let i=0;i<S.cap.length;i++){if(MV.skip)break;const [w,t,at]=S.cap[i];await mvWait(Math.max(0,at*1000-tt));tt=at*1000;mvCap(w,t);}await mvWait(Math.max(300,total-tt-400));mvCap('','');v.style.opacity=0;await mvWait(400);return;}}
  else{v.style.opacity=0;v.removeAttribute('src');mvArt(S.art);total=Math.max(4200,S.cap.length*2900);}
  await mvWait(700);const per=(total-700)/S.cap.length;
  for(const [w,t] of S.cap){if(MV.skip)break;mvCap(w,t);await mvWait(per);}
@@ -1064,8 +1066,9 @@ async function mvCredits(){if(MV.skip)return;$('movie').style.background='#0d081
 async function playEnding(diff,stats){const E=ENDS[diff]||ENDS.easy;preloadEnding();MV.skip=false;state='ending';unlockPointer();
  $('hud').classList.add('hidden');$('touch').classList.add('hidden');hideOv();$('movie').classList.remove('hidden');mvResize();requestAnimationFrame(mvLoop);
  if(save.bgm){bgmSrc='music/bgm1.mp3';bgm.src=bgmSrc;bgm.volume=save.vol;const p=bgm.play();if(p&&p.catch)p.catch(()=>{});}
- await probeClips(E.list.concat(E.post?[E.post]:[]));
- for(const id of E.list){if(MV.skip)break;await mvScene(id);}
+ await probeClips(E.list.concat(E.post?[E.post]:[],['op']));
+ const LIST=hasClip.op?['op'].concat(E.list.filter(x=>['e01','e02','e03'].indexOf(x)<0)):E.list;
+ for(const id of LIST){if(MV.skip)break;await mvScene(id);}
  if(!MV.skip){$('movie').style.background='radial-gradient(circle,#3a1030,#0d0810 70%)';MV.fx='petal';$('mvStage').innerHTML='';$('mvVid').style.opacity=0;mvTitle(E.name);await mvWait(3600);mvTitle('');await mvWait(600);}
  await mvCredits();
  if(E.post&&!MV.skip){await mvScene(E.post);mvTitle('To be continued…');await mvWait(3200);mvTitle('');}
