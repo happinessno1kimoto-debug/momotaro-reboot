@@ -1546,7 +1546,7 @@ async function mvScene(id){if(MV.skip)return;const S=SC[id];$('movie').style.bac
  for(const [w,t] of S.cap){if(MV.skip)break;mvCap(w,t);await mvWait(per);}
  mvCap('','');$('mvStage').querySelectorAll('.mi').forEach(m=>m.style.opacity=0);await mvWait(500);}
 async function mvCredits(){if(MV.skip)return;$('movie').style.background='#0d0810';MV.fx='petal';$('mvStage').innerHTML='';$('mvVid').style.opacity=0;
- const c=$('mvCred');c.innerHTML=`<h3>モモタロウ・リブート</h3>企画・原作<br><b>木元</b><br><br>キャラクターデザイン<br><b>木元</b><br><br>音楽<br><b>木元</b><br><br>ゲームデザイン・プログラム<br><b>Claude</b><br><br>もとになったゲーム<br><b>ランブル・ワールド 3D</b><br><br>Special Thanks<br><b>遊んでくれた あなた</b><small>© 2026 木元</small>`;
+ const c=$('mvCred');c.innerHTML=`<h3>モモタロウ・リブート</h3>企画・原作<br><b>TK</b><br><br>キャラクターデザイン<br><b>TK</b><br><br>音楽<br><b>TK</b><br><br>ゲームデザイン・プログラム<br><b>Claude</b><br><br>もとになったゲーム<br><b>ランブル・ワールド 3D</b><br><br>Special Thanks<br><b>遊んでくれた あなた</b><small>© 2026 TK</small>`;
  const H2=c.offsetHeight+innerHeight;c.style.transition='none';c.style.transform='translateY(0)';void c.offsetWidth;c.style.transition='transform 16s linear';c.style.transform=`translateY(-${H2}px)`;await mvWait(16200);c.style.transition='none';c.style.transform='translateY(0)';c.innerHTML='';}
 async function playEnding(diff,stats){const E=ENDS[diff]||ENDS.easy;preloadEnding();MV.skip=false;state='ending';unlockPointer();
  $('hud').classList.add('hidden');$('touch').classList.add('hidden');hideOv();$('movie').classList.remove('hidden');mvResize();requestAnimationFrame(mvLoop);
