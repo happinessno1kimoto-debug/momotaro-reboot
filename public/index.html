@@ -1517,11 +1517,12 @@ const SC={
  n02:{bg:'linear-gradient(#ffe6b8,#9a6a8a)',fx:'rise',art:[['momo','36%','58vh','left'],['rasetsu','64%','62vh','right']],cap:[['momo','……兄さん。帰ろう。',.6],['rasetsu','……ああ。',5.6]]},
  n03:{bg:'linear-gradient(#ffd79a,#ff9a5a)',fx:'petal',art:[['jiji','19%','62vh','left'],['baba','81%','62vh','right'],['momo','50%','54vh','up'],['dango','50%','16vh','down',{top:'6vh'}]],cap:[['','桃丸号は、朝の港へ帰ってきた。',.3],['baba','おかえり、桃太郎。きびだんご、たくさん作っておいたよ。',3.2],['jiji','よくやった。……ラセツも、よく帰ってきた。',5.8],['momo','ただいま！',8.2]]},
  n04:{bg:'linear-gradient(#0a1440,#3a1a5a)',fx:'lantern',art:[['jiji','7%','34vh','up'],['baba','17%','34vh','up'],['goki','28%','40vh','up'],['inu','39%','28vh','up'],['momo','50%','40vh','up'],['rasetsu','61%','42vh','up'],['saru','72%','32vh','up'],['hyoga','83%','40vh','up'],['kiji','93%','34vh','up'],['dango','50%','14vh','down',{top:'5vh'}]],cap:[['dango','神社のお祭りが、帰ってきた！'],['goki','ガハハ！ 太鼓ならまかせろ！'],['','鬼も人も、同じ輪になって踊った。']]},
- n05:{bg:'radial-gradient(circle at 50% 40%,#5a3a1a,#140a08 78%)',fx:'rise',art:[['jiji','30%','60vh','left'],['rasetsu','70%','62vh','right']],cap:[['jiji','ラセツ……18年前、わしはおまえを置いて逃げた。本当に、すまなかった。'],['rasetsu','……もういい。俺には、帰る場所ができた。'],['rasetsu','……ただいま。'],['','兄弟は神社の鳴釜の前に立ち、温羅をもう一度、深い眠りに封じた。']]},
+ n05:{bg:'radial-gradient(circle at 50% 40%,#5a3a1a,#140a08 78%)',fx:'rise',art:[['jiji','30%','60vh','left'],['rasetsu','70%','62vh','right']],cap:[['jiji','ラセツ……18年前、わしはおまえを置いて逃げた。本当に、すまなかった。',.2],['rasetsu','……もういい。俺には、帰る場所ができた。',2.6],['rasetsu','……ただいま。',4.9]]},
+ n05b:{bg:'radial-gradient(circle at 50% 45%,#7a5a1a,#140a08 78%)',fx:'rise',art:[['momo','36%','58vh','left'],['rasetsu','64%','62vh','right']],cap:[['','兄弟は神社の鳴釜の前に立ち、',.4],['','温羅をもう一度、深い眠りに封じた。',4.4]]},
  n06:{bg:'#000',fx:'stars',art:[['oni','50%','38vh','zoom',{dark:1}]],cap:[['','嵐の海の、さらに向こうから――'],['','赤い帆の鬼の船団が、静かに近づいていた。']]}};
 const ENDS={easy:{name:'END 1 ― ただいま',list:['n01','op','n02','e04','n03'],hint:'「ふつう」でクリアすると、別のエンディングが見られます。'},
  normal:{name:'END 2 ― きびだんごの祭り',list:['n01','op','n02','e04','n03','e06','n04'],hint:'「むずかしい」でクリアすると、本当の結末が…'},
- hard:{name:'TRUE END ― 日本一の兄弟',list:['n01','op','n02','e04','n05','e09','n04'],post:'n06',hint:''}};
+ hard:{name:'TRUE END ― 日本一の兄弟',list:['n01','op','n02','e04','n05','n05b','e09','n04'],post:'n06',hint:''}};
 
 const ART=['ura','momo','inu','saru','kiji','kiji_w','rasetsu','rasetsu_o','goki','hyoga','jiji','baba','dango','oni'];
 let artLoaded=false;function preloadEnding(){if(artLoaded)return;artLoaded=true;ART.forEach(k=>{const i=new Image();i.src='ending/'+k+'.webp';});}
