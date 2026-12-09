@@ -58,7 +58,7 @@ button{font:inherit;cursor:pointer;border:0}
     <p class="lead">2089年、ネオ・オカヤマ。鬼に操られた犬・猿・キジを倒し、きびだんごで仲間にして、鬼ヶ島の鬼王を討て。</p>
     <div class="seg" id="diff" role="group" aria-label="難易度"></div>
     <div class="chs" id="chs"></div>
-    <div class="row"><button class="btn sub" id="helpBtn">操作方法</button><button class="btn sub hidden" id="endBtn">エンディング</button><button class="btn sub" id="bgmBtn">音の設定</button><button class="btn sub" id="resetBtn">記録を消す</button></div>
+    <div class="row"><button class="btn sub" id="opBtn">オープニング</button><button class="btn sub" id="helpBtn">操作方法</button><button class="btn sub hidden" id="endBtn">エンディング</button><button class="btn sub" id="bgmBtn">音の設定</button><button class="btn sub" id="resetBtn">記録を消す</button></div>
     <div class="note" id="saveNote"></div>
   </div>
 </div>
@@ -593,7 +593,7 @@ const CHAPTERS=[
   bases:['西回廊','東回廊'],bossBase:'中心炉',boss:['rasetsu']}];
 const STORY={
  1:{intro:[['genzo','研究所が鬼に…！ この子だけは、絶対に守る！'],['genzo','片手はカプセルでふさがっとる。義手で殴るしかない！'],['genzo','後ろから炎が迫ってくる。止まるな、出口まで走れ！']],
-  recruit:[['genzo','出口だ！ …待て、隣の部屋に、もう一つのカプセルが……！'],['genzo','炎で近づけん……くそっ……！'],['genzo','……すまん。すまん……！'],['dango','――18年後。'],['jiji','（あの夜のことを、わしは今も忘れられん……）']],
+  recruit:[['genzo','出口だ！ …待て、隣の部屋に、もう一つのカプセルが……！'],['genzo','炎で近づけん……くそっ……！'],['genzo','……すまん。すまん……！']],
   inter:[['baba','おじいさん、またあの夢を見たのかい？'],['jiji','……なんでもない。さあ、桃太郎を起こしてくれ。下層の工場地帯が大変なことになっとる。']]},
  2:{intro:[['jiji','桃太郎、鬼どもが下層の工場地帯を占拠した。停電で真っ暗じゃ。'],['baba','きびだんごを持っておいき。倒した相手に食べさせれば、鬼のチップを壊せるはずだよ。'],['dango','拠点を制圧すると、そこの発電機が動いて周りが明るくなるよ！ 全部制圧すると総大将が出てくる！'],['momo','よし、行くぞ！']],
   boss:[['inu_e','グルル…ここはオレの縄張りだ！ 通さねえ！'],['dango','突進のあとはスキだらけ！ 横に避けてから斬り込もう！']],
@@ -639,7 +639,8 @@ function renderTitle(){
  $('endBtn').classList.toggle('hidden',!(save.ends&&Object.keys(save.ends).length));
  $('saveNote').textContent=save.cleared?`クリア済み：${CHAPTERS[save.cleared-1].lbl}まで`:'記録はこのブラウザだけに保存されます';const cur=$('chs').querySelector(`[data-ch="${Math.min(11,save.cleared+1)}"]`);if(cur)setTimeout(()=>cur.scrollIntoView({block:'nearest'}),50);
 }
-$('chs').addEventListener('click',e=>{const b=e.target.closest('.ch');if(!b||b.disabled)return;audio();goFull();startChapter(+b.dataset.ch);});
+$('chs').addEventListener('click',async e=>{const b=e.target.closest('.ch');if(!b||b.disabled)return;audio();goFull();const n=+b.dataset.ch;if(n===1&&!save.opSeen){await playMovie(OPEN_A,{title:'モモタロウ・リブート',sub:'序章　桃のカプセル'});save.opSeen=1;writeSave();}startChapter(n);});
+$('opBtn').onclick=async()=>{audio();await playMovie(OPEN_A.concat(OPEN_B),{title:'モモタロウ・リブート'});toTitle();};
 $('diff').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;save.diff=b.dataset.d;D=DIFF[save.diff];writeSave();renderTitle();});
 $('bgmBtn').onclick=()=>{audio();showOv(`<h2 class="dg">音の設定</h2>${soundHtml()}<button class="btn" data-a="close">閉じる</button>`);};
 $('resetBtn').onclick=()=>{save={cleared:0,best:{},diff:save.diff,bgm:save.bgm,vol:save.vol};writeSave();renderTitle();};
@@ -650,7 +651,7 @@ $('ov').addEventListener('change',e=>{if(e.target.id==='volS')sfx('heavy');if(e.
 function showOv(h){$('ovCard').innerHTML=h;$('ov').classList.remove('hidden');}
 function hideOv(){$('ov').classList.add('hidden');}
 $('ov').addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(!a)return;const k=a.dataset.a;
- if(k==='close')hideOv();if(k==='resume'){hideOv();paused=false;lockPointer();goFull();playBgm();}if(k==='retry'||k==='next')goFull();if(k==='bgm'){save.bgm=!save.bgm;writeSave();a.textContent='BGM：'+(save.bgm?'オン':'オフ');if(!save.bgm)stopBgm();}if(k==='voice'){save.voice=!save.voice;writeSave();a.textContent='鳴き声：'+(save.voice?'オン':'オフ');if(VOG)VOG.gain.value=save.voice?save.vv:0;if(save.voice){audio();cry('dog',false,'skill',1);}}if(k==='title')toTitle();if(k==='retry'){hideOv();bgmSrc='';startChapter(CH);}if(k==='next'){hideOv();const it=STORY[CH].inter,nx=Math.min(11,CH+1);if(it){state='result';dialog(it,()=>startChapter(nx));}else startChapter(nx);}});
+ if(k==='close')hideOv();if(k==='resume'){hideOv();paused=false;lockPointer();goFull();playBgm();}if(k==='retry'||k==='next')goFull();if(k==='bgm'){save.bgm=!save.bgm;writeSave();a.textContent='BGM：'+(save.bgm?'オン':'オフ');if(!save.bgm)stopBgm();}if(k==='voice'){save.voice=!save.voice;writeSave();a.textContent='鳴き声：'+(save.voice?'オン':'オフ');if(VOG)VOG.gain.value=save.voice?save.vv:0;if(save.voice){audio();cry('dog',false,'skill',1);}}if(k==='title')toTitle();if(k==='retry'){hideOv();bgmSrc='';startChapter(CH);}if(k==='next'){hideOv();const it=STORY[CH].inter,nx=Math.min(11,CH+1);const go=()=>{if(it){state='result';dialog(it,()=>startChapter(nx));}else startChapter(nx);};if(CH===1){playMovie(OPEN_B).then(()=>{$('hud').classList.remove('hidden');go();});}else go();}});
 
 /* ---------- dialog ---------- */
 let DQ=[],dCb=null;
@@ -1518,13 +1519,19 @@ const SC={
  n03:{bg:'linear-gradient(#ffd79a,#ff9a5a)',fx:'petal',art:[['jiji','19%','62vh','left'],['baba','81%','62vh','right'],['momo','50%','54vh','up'],['dango','50%','16vh','down',{top:'6vh'}]],cap:[['','桃丸号は、朝の港へ帰ってきた。',.3],['baba','おかえり、桃太郎。きびだんご、たくさん作っておいたよ。',3.2],['jiji','よくやった。……ラセツも、よく帰ってきた。',5.8],['momo','ただいま！',8.2]]},
  n04:{bg:'linear-gradient(#0a1440,#3a1a5a)',fx:'lantern',art:[['jiji','7%','34vh','up'],['baba','17%','34vh','up'],['goki','28%','40vh','up'],['inu','39%','28vh','up'],['momo','50%','40vh','up'],['rasetsu','61%','42vh','up'],['saru','72%','32vh','up'],['hyoga','83%','40vh','up'],['kiji','93%','34vh','up'],['dango','50%','14vh','down',{top:'5vh'}]],cap:[['dango','神社のお祭りが、帰ってきた！'],['goki','ガハハ！ 太鼓ならまかせろ！'],['','鬼も人も、同じ輪になって踊った。']]},
  n05:{bg:'radial-gradient(circle at 50% 40%,#5a3a1a,#140a08 78%)',fx:'rise',art:[['jiji','30%','60vh','left'],['rasetsu','70%','62vh','right']],cap:[['jiji','ラセツ……18年前、わしはおまえを置いて逃げた。本当に、すまなかった。',.2],['rasetsu','……もういい。俺には、帰る場所ができた。',2.6],['rasetsu','……ただいま。',4.9]]},
+ o01:{bg:'linear-gradient(#0a0c22,#2a1438)',fx:'city',art:[],cap:[['','近未来の日本。',.4],['','街を見下ろす丘に、研究所「プロジェクト・ピーチ」があった。',4]]},
+ o02:{bg:'radial-gradient(circle at 50% 40%,#2a3a5a,#0a0c18 75%)',fx:'rise',art:[['genzo','50%','66vh','up']],cap:[['','そこでは、二つの小さな命が眠っていた。',.4],['genzo','桃色のカプセルと、紫のカプセル……。二人とも、元気に育ってくれよ。',4.4]]},
+ o03:{bg:'radial-gradient(circle at 50% 50%,#6a1a10,#140806 75%)',fx:'fire',art:[['oni','70%','56vh','right',{dark:1}],['genzo','30%','62vh','left']],cap:[['','ある夜、研究所は鬼に襲われた。',.4],['genzo','くっ……この子だけでも！',4.6]]},
+ o04:{bg:'radial-gradient(circle at 50% 55%,#8a3010,#140806 78%)',fx:'fire',art:[['genzo','40%','64vh','left']],cap:[['genzo','もう一つのカプセルが……炎で近づけん……！',.4],['genzo','……すまん。すまん……！',5.2]]},
+ o05:{bg:'linear-gradient(#ffb880,#7a5a9a)',fx:'rise',art:[['momo','50%','64vh','up']],cap:[['','――18年後。',.4],['','あの夜の赤ん坊は、おじいさんとおばあさんに育てられ、たくましい若者になった。',3],['momo','行ってきます、じいちゃん、ばあちゃん！',7.4]]},
+ o06:{bg:'radial-gradient(circle at 50% 40%,#3a1040,#08040c 75%)',fx:'ember',art:[['rasetsu_o','50%','66vh','zoom']],cap:[['','そして、海の向こうの鬼ヶ島では――',.4],['rasetsu','人間どもよ。あの夜の借りを、返してもらう。',4.6]]},
  n05b:{bg:'radial-gradient(circle at 50% 45%,#7a5a1a,#140a08 78%)',fx:'rise',art:[['momo','36%','58vh','left'],['rasetsu','64%','62vh','right']],cap:[['','兄弟は神社の鳴釜の前に立ち、',.4],['','温羅をもう一度、深い眠りに封じた。',4.4]]},
  n06:{bg:'#000',fx:'stars',art:[['oni','50%','38vh','zoom',{dark:1}]],cap:[['','嵐の海の、さらに向こうから――'],['','赤い帆の鬼の船団が、静かに近づいていた。']]}};
 const ENDS={easy:{name:'END 1 ― ただいま',list:['n01','op','n02','e04','n03'],hint:'「ふつう」でクリアすると、別のエンディングが見られます。'},
  normal:{name:'END 2 ― きびだんごの祭り',list:['n01','op','n02','e04','n03','e06','n04'],hint:'「むずかしい」でクリアすると、本当の結末が…'},
  hard:{name:'TRUE END ― 日本一の兄弟',list:['n01','op','n02','e04','n05','n05b','e09','n04'],post:'n06',hint:''}};
 
-const ART=['ura','momo','inu','saru','kiji','kiji_w','rasetsu','rasetsu_o','goki','hyoga','jiji','baba','dango','oni'];
+const ART=['genzo','ura','momo','inu','saru','kiji','kiji_w','rasetsu','rasetsu_o','goki','hyoga','jiji','baba','dango','oni'];
 let artLoaded=false;function preloadEnding(){if(artLoaded)return;artLoaded=true;ART.forEach(k=>{const i=new Image();i.src='ending/'+k+'.webp';});}
 const MV={skip:false,next:null,fx:'none',P:[],lit:0,city:null};
 function mvWait(ms){return new Promise(res=>{if(MV.skip)return res();const t=setTimeout(()=>{MV.next=null;res();},ms);MV.next=()=>{clearTimeout(t);MV.next=null;res();};});}
@@ -1549,6 +1556,13 @@ async function mvScene(id){if(MV.skip)return;const S=SC[id];$('movie').style.bac
 async function mvCredits(){if(MV.skip)return;$('movie').style.background='#0d0810';MV.fx='petal';$('mvStage').innerHTML='';$('mvVid').style.opacity=0;
  const c=$('mvCred');c.innerHTML=`<h3>モモタロウ・リブート</h3>企画・原作<br><b>TK</b><br><br>キャラクターデザイン<br><b>TK</b><br><br>音楽<br><b>TK</b><br><br>ゲームデザイン・プログラム<br><b>Claude</b><br><br>もとになったゲーム<br><b>ランブル・ワールド 3D</b><br><br>Special Thanks<br><b>遊んでくれた あなた</b><small>© 2026 TK</small>`;
  const H2=c.offsetHeight+innerHeight;c.style.transition='none';c.style.transform='translateY(0)';void c.offsetWidth;c.style.transition='transform 16s linear';c.style.transform=`translateY(-${H2}px)`;await mvWait(16200);c.style.transition='none';c.style.transform='translateY(0)';c.innerHTML='';}
+const OPEN_A=['o01','o02','o03','o04'],OPEN_B=['o05','o06'];
+async function playMovie(list,o){o=o||{};preloadEnding();MV.skip=false;state='movie';unlockPointer();
+ $('title').classList.add('hidden');$('hud').classList.add('hidden');$('touch').classList.add('hidden');$('dlg').classList.add('hidden');hideOv();$('movie').classList.remove('hidden');mvResize();requestAnimationFrame(mvLoop);
+ if(save.bgm){bgmSrc='music/bgm2.mp3';bgm.src=bgmSrc;bgm.volume=save.vol;const p=bgm.play();if(p&&p.catch)p.catch(()=>{});}
+ await probeClips(list);for(const id of list){if(MV.skip)break;await mvScene(id);}
+ if(o.title&&!MV.skip){$('movie').style.background='#000';MV.fx='stars';$('mvStage').innerHTML='';$('mvVid').style.opacity=0;mvCap('','');mvTitle(o.title,o.sub);await mvWait(3000);mvTitle('');await mvWait(400);}
+ const v=$('mvVid');try{v.pause();}catch(e){}v.removeAttribute('src');v.style.opacity=0;mvCap('','');mvTitle('');$('movie').classList.add('hidden');MV.fx='none';stopBgm();bgmSrc='';}
 async function playEnding(diff,stats){const E=ENDS[diff]||ENDS.easy;preloadEnding();MV.skip=false;state='ending';unlockPointer();
  $('hud').classList.add('hidden');$('touch').classList.add('hidden');hideOv();$('movie').classList.remove('hidden');mvResize();requestAnimationFrame(mvLoop);
  if(save.bgm){bgmSrc='music/bgm1.mp3';bgm.src=bgmSrc;bgm.volume=save.vol;const p=bgm.play();if(p&&p.catch)p.catch(()=>{});}
