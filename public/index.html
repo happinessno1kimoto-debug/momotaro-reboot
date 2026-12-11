@@ -1674,10 +1674,10 @@ const SC={
  o06:{bg:'radial-gradient(circle at 50% 40%,#3a1040,#08040c 75%)',fx:'ember',art:[['rasetsu_o','50%','66vh','zoom']],cap:[['','そして、海の向こうの鬼ヶ島では――',.4],['rasetsu','人間どもよ。あの夜の借りを、返してもらう。',4.6]]},
  n05b:{bg:'radial-gradient(circle at 50% 45%,#7a5a1a,#140a08 78%)',fx:'rise',art:[['momo','36%','58vh','left'],['rasetsu_h','64%','62vh','right']],cap:[['','兄弟は神社の鳴釜の前に立ち、',.4],['','温羅をもう一度、深い眠りに封じた。',4.4]]},
  n06:{bg:'#000',fx:'stars',art:[['oni','50%','38vh','zoom',{dark:1}]],cap:[['','嵐の海の、さらに向こうから――'],['','赤い帆の鬼の船団が、静かに近づいていた。']]}};
-const ENDS={easy:{name:'END 1 ― ただいま',list:['n01','fw','n02','e04','n03a','n03'],hint:'「ふつう」でクリアすると、別のエンディングが見られます。'},
- normal:{name:'END 2 ― きびだんごの祭り',list:['n01','fw','n02','e04','n03a','n03','e06','n04'],hint:'「むずかしい」でクリアすると、本当の結末が…'},
+const ENDS={easy:{name:'END 1 ― ただいま',list:['n01','fw','e04','n02','n03a','n03'],hint:'「ふつう」でクリアすると、別のエンディングが見られます。'},
+ normal:{name:'END 2 ― きびだんごの祭り',list:['n01','fw','e04','n02','n03a','n03','e06','n04'],hint:'「むずかしい」でクリアすると、本当の結末が…'},
  sad:{name:'END 4 ― 兄の背中',list:['s02','n01','s03'],post:'s04',hint:'もう一度、温羅との戦いに挑んでみよう。……今度は、二人で。'},
- hard:{name:'TRUE END ― 日本一の兄弟',list:['n01','fw','n02','e04','n05','n05b','e09','n04'],post:'n06',hint:''}};
+ hard:{name:'TRUE END ― 日本一の兄弟',list:['n01','fw','e04','n02','n05','n05b','e09','n04'],post:'n06',hint:''}};
 
 const ART=['rasetsu_h','genzo','ura','momo','inu','saru','kiji','kiji_w','rasetsu','rasetsu_o','goki','hyoga','jiji','baba','dango','oni'];
 let artLoaded=false;function preloadEnding(){if(artLoaded)return;artLoaded=true;ART.forEach(k=>{const i=new Image();i.src='ending/'+k+'.webp';});}
