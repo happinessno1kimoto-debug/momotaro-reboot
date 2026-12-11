@@ -1654,7 +1654,8 @@ const SC={
  e10:{bg:'#000',fx:'none',art:[['oni','50%','38vh','zoom',{dark:1}]],cap:[['','研究所の地下深く――'],['','もう一つのカプセルが、目を覚ました。']]},
  n01:{bg:'radial-gradient(circle at 50% 45%,#6a1a10,#0d0810 72%)',fx:'ember',art:[['ura','50%','78vh','zoom']],cap:[['','温羅の首が、光の粒になって崩れていく――',.4],['','千年の怒りは、静かに空へ還っていった。',5.2]]},
  n02:{bg:'linear-gradient(#ffe6b8,#9a6a8a)',fx:'rise',art:[['momo','36%','58vh','left'],['rasetsu_h','64%','62vh','right']],cap:[['momo','……兄さん。帰ろう。',2.6],['rasetsu_h','……ああ。',5.8]]},
- n03:{bg:'linear-gradient(#ffd79a,#ff9a5a)',fx:'petal',art:[['jiji','19%','62vh','left'],['baba','81%','62vh','right'],['momo','50%','54vh','up'],['dango','50%','16vh','down',{top:'6vh'}]],cap:[['','桃丸号は、朝の港へ帰ってきた。',.3],['baba','おかえり、桃太郎。きびだんご、たくさん作っておいたよ。',3.2],['jiji','よくやった。……ラセツも、よく帰ってきた。',5.8],['momo','ただいま！',8.2]]},
+ n03:{bg:'linear-gradient(#ffd79a,#ff9a5a)',fx:'petal',art:[['jiji','19%','62vh','left'],['baba','81%','62vh','right'],['momo','50%','54vh','up'],['dango','50%','16vh','down',{top:'6vh'}]],cap:[['baba','おかえり、桃太郎。きびだんご、たくさん作っておいたよ。',.3],['jiji','よくやった。……よく、帰ってきた。',3],['momo','ただいま！',5.2]]},
+ n03a:{bg:'linear-gradient(#bfe6ff,#ffd79a)',fx:'petal',art:[['goki','14%','60vh','left'],['momo','38%','54vh','up'],['rasetsu_h','62%','58vh','up'],['hyoga','86%','58vh','right']],cap:[['','桃丸号は、朝の港へ帰ってきた。',.4],['','ラセツも、赤鬼と青鬼も、三匹も――みんな一緒に。',3.2],['momo','ただいまー！',5.8]]},
  n04:{bg:'linear-gradient(#0a1440,#3a1a5a)',fx:'lantern',art:[['jiji','7%','34vh','up'],['baba','17%','34vh','up'],['goki','28%','40vh','up'],['inu','39%','28vh','up'],['momo','50%','40vh','up'],['rasetsu_h','61%','42vh','up'],['saru','72%','32vh','up'],['hyoga','83%','40vh','up'],['kiji','93%','34vh','up'],['dango','50%','14vh','down',{top:'5vh'}]],cap:[['dango','神社のお祭りが、帰ってきた！'],['goki','ガハハ！ 太鼓ならまかせろ！'],['','鬼も人も、同じ輪になって踊った。']]},
  n05:{bg:'radial-gradient(circle at 50% 40%,#5a3a1a,#140a08 78%)',fx:'rise',art:[['jiji','30%','60vh','left'],['rasetsu_h','70%','62vh','right']],cap:[['jiji','ラセツ……18年前、わしはおまえを置いて逃げた。本当に、すまなかった。',.2],['rasetsu_h','……もういい。俺には、帰る場所ができた。',3.4],['rasetsu_h','……ただいま。',6.4]]},
  s01:{bg:'radial-gradient(circle at 50% 50%,#ff7a30,#6a1008 55%,#140404 85%)',fx:'fire',art:[['momo','34%','58vh','left'],['rasetsu_h','64%','64vh','right']],cap:[['momo','温羅……！ ぼくが、相手だ……！',.3],['rasetsu_h','桃太郎――！！',2.2],['','ラセツは弟を抱きしめ、炎を背中で受け止めた。',4.4],['rasetsu_h','……やっと、兄らしいことができたな。',7.2]]},
@@ -1671,8 +1672,8 @@ const SC={
  o06:{bg:'radial-gradient(circle at 50% 40%,#3a1040,#08040c 75%)',fx:'ember',art:[['rasetsu_o','50%','66vh','zoom']],cap:[['','そして、海の向こうの鬼ヶ島では――',.4],['rasetsu','人間どもよ。あの夜の借りを、返してもらう。',4.6]]},
  n05b:{bg:'radial-gradient(circle at 50% 45%,#7a5a1a,#140a08 78%)',fx:'rise',art:[['momo','36%','58vh','left'],['rasetsu_h','64%','62vh','right']],cap:[['','兄弟は神社の鳴釜の前に立ち、',.4],['','温羅をもう一度、深い眠りに封じた。',4.4]]},
  n06:{bg:'#000',fx:'stars',art:[['oni','50%','38vh','zoom',{dark:1}]],cap:[['','嵐の海の、さらに向こうから――'],['','赤い帆の鬼の船団が、静かに近づいていた。']]}};
-const ENDS={easy:{name:'END 1 ― ただいま',list:['n01','op','n02','e04','n03'],hint:'「ふつう」でクリアすると、別のエンディングが見られます。'},
- normal:{name:'END 2 ― きびだんごの祭り',list:['n01','op','n02','e04','n03','e06','n04'],hint:'「むずかしい」でクリアすると、本当の結末が…'},
+const ENDS={easy:{name:'END 1 ― ただいま',list:['n01','op','n02','e04','n03a','n03'],hint:'「ふつう」でクリアすると、別のエンディングが見られます。'},
+ normal:{name:'END 2 ― きびだんごの祭り',list:['n01','op','n02','e04','n03a','n03','e06','n04'],hint:'「むずかしい」でクリアすると、本当の結末が…'},
  sad:{name:'END 4 ― 兄の背中',list:['s02','n01','s03'],post:'s04',hint:'もう一度、温羅との戦いに挑んでみよう。……今度は、二人で。'},
  hard:{name:'TRUE END ― 日本一の兄弟',list:['n01','op','n02','e04','n05','n05b','e09','n04'],post:'n06',hint:''}};
 
