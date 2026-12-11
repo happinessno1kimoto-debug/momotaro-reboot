@@ -1528,7 +1528,7 @@ async function broFinal(){const b=BOSSES.find(x=>x.key==='ura'&&x.alive);if(!b)r
 function throwToUra(){const b=BOSSES.find(x=>x.key==='ura'&&x.alive);if(!b)return;if(dist2(b.x,b.z,pl.x,pl.z)>20*20){toast('温羅に近づいて投げよう',.9);return;}
  shoot({x:pl.x,y:1.5,z:pl.z,vx:(b.x-pl.x)*2,vz:(b.z-pl.z)*2,vy:(b.my+1-1.5)*2,l:.5,dmg:0,from:'none',c:0xff9fc0,w:.4,h:.4,d:.4});finalEvt={phase:'talk'};
  setTimeout(async()=>{burst(b.x,b.my,b.z,40,0xff9fc0,10,.3);pillarFx(b.x,b.z,0xb04bff,1.2,3,20);flash('#ffb0d0',.5);
-  if(!heroR()){await new Promise(r=>setTimeout(r,600));await playClip(['tr']);}
+  if(!heroR()){await new Promise(r=>setTimeout(r,600));await playClip(['tr2']);}
   GM.rasFree=1;const a=addAlly(heroR()?'momo':'rasetsu',b.x+rnd(-3,3),b.z-7);pillarFx(a.x,a.z,0xffd040,2,3,30);
   dialog(heroR()?FREE_R:[['rasetsu_h','……温かい。この味……知っている。'],['rasetsu_h','あの夜からずっと、俺は炎の中にいた。……でも、もう一人じゃない。'],['rasetsu_h','桃太郎、いや、弟よ。一緒に戦わせてくれ！'],['momo','兄さん……！'],['dango','ラセツの光で、みんなの傷が治っていく！']],()=>{
    pl.hp=pl.mhp;BUDS.forEach(x=>{x.ko=0;x.m.root.rotation.z=0;x.bond=Math.min(100,x.bond+30);});ringFx(pl.x,pl.z,12,0xffd040,.6);
@@ -1565,7 +1565,7 @@ function showHint(k){save.hints=save.hints||{};if(!HINTS[k]||save.hints[k])retur
  const el=$('hint');el.innerHTML=`<div class="hc"><b>${h[0]}</b>${h[2]}<p>${h[1]}</p><button class="btn" id="hintOk">わかった</button></div>`;el.classList.remove('hidden');const t0=performance.now();
  $('hintOk').onclick=()=>{if(performance.now()-t0<600)return;el.classList.add('hidden');paused=false;lockPointer();};}
 /* ----- gallery ----- */
-const GAL=[['オープニング',[['18年前の夜',['o01','o02','o03','o04']],['18年後',['o05','o06']]]],['温羅との決戦',[['兄が人に戻る',['tr']],['兄弟奥義・桃鬼一閃',['c01']],['日本一ノ太刀・兄弟一閃',['c02']],['兄の背中',['s01']]]]];
+const GAL=[['オープニング',[['18年前の夜',['o01','o02','o03','o04']],['18年後',['o05','o06']]]],['温羅との決戦',[['兄が人に戻る',['tr2']],['兄弟奥義・桃鬼一閃',['c01']],['日本一ノ太刀・兄弟一閃',['c02']],['兄の背中',['s01']]]]];
 function openGallery(){const S=save.seen||{},E=save.ends||{};let h='<h2 class="dg">ムービー</h2><div class="gal">';
  for(const [g,its] of GAL){h+=`<h3>${g}</h3><div class="row">`;for(const [n,l] of its)h+=S[l[0]]?`<button class="btn sub" data-gal="${l.join(',')}">${n}</button>`:'<button class="btn sub" disabled>？？？</button>';h+='</div>';}
  h+='<h3>エンディング</h3><div class="row">';for(const k of ['easy','normal','hard','sad'])h+=E[k]?`<button class="btn" data-end="${k}">${ENDS[k].name}</button>`:`<button class="btn sub" disabled>？？？（${k==='sad'?'ある選択をすると…':DIFF[k].name+'でクリア'}）</button>`;
@@ -1654,6 +1654,10 @@ const SC={
  tr:{bg:'#000',fx:'none',art:[],cap:[['','きびだんごの温もりが、ラセツの呪いをほどいていく――',.3],['','……そこに立っていたのは、一人の若者だった。',4.4]]},
  fw:{bg:'#000',fx:'none',art:[],cap:[['','タカラ・コアの光が、静かに街へ還っていく。',.2],['','ネオ・オカヤマに、光が戻った。',5.2]]},
  e10:{bg:'#000',fx:'none',art:[['oni','50%','38vh','zoom',{dark:1}]],cap:[['','研究所の地下深く――'],['','もう一つのカプセルが、目を覚ました。']]},
+ tr2:{bg:'#000',fx:'none',art:[],cap:[['momo','兄さん……これを。',.4],['','きびだんごの温もりが、ラセツの呪いをほどいていく――',3.6],['','……そこに立っていたのは、一人の若者だった。',7.2]]},
+ n03w:{bg:'linear-gradient(#ffd79a,#ff9a5a)',fx:'petal',art:[],cap:[['baba','おかえり、桃太郎。',.3],['momo','ただいま！ ……兄さんも、一緒だよ。',2.6],['baba','あんたも、おかえり。きびだんご、たくさん作っておいたよ。',5.2],['rasetsu_h','……ただいま。',8.2]]},
+ n04f:{bg:'linear-gradient(#0a1440,#3a1a5a)',fx:'lantern',art:[],cap:[['dango','神社のお祭りが、帰ってきた！',.3],['goki','ガハハ！ 太鼓ならまかせろ！',2.8],['','鬼も人も、同じ輪になって笑った。',6.4]]},
+ e04b:{bg:'linear-gradient(#ffb3c9,#ffe6cf)',fx:'petal',art:[],cap:[['inu','へへっ、オレの鼻のおかげだな！',.4],['saru','ボクのハッキングもね。',3],['kiji','…悪くない旅だった。',6.2]]},
  n01:{bg:'radial-gradient(circle at 50% 45%,#6a1a10,#0d0810 72%)',fx:'ember',art:[['ura','50%','78vh','zoom']],cap:[['','温羅の首が、光の粒になって崩れていく――',.4],['','千年の怒りは、静かに空へ還っていった。',5.2]]},
  n02:{bg:'linear-gradient(#ffe6b8,#9a6a8a)',fx:'rise',art:[['momo','36%','58vh','left'],['rasetsu_h','64%','62vh','right']],cap:[['momo','……兄さん。帰ろう。',2.6],['rasetsu_h','……ああ。',5.8]]},
  n03:{bg:'linear-gradient(#ffd79a,#ff9a5a)',fx:'petal',art:[['jiji','19%','62vh','left'],['baba','81%','62vh','right'],['momo','50%','54vh','up'],['dango','50%','16vh','down',{top:'6vh'}]],cap:[['baba','おかえり、桃太郎。きびだんご、たくさん作っておいたよ。',.3],['jiji','よくやった。……よく、帰ってきた。',3],['momo','ただいま！',5.2]]},
@@ -1674,10 +1678,10 @@ const SC={
  o06:{bg:'radial-gradient(circle at 50% 40%,#3a1040,#08040c 75%)',fx:'ember',art:[['rasetsu_o','50%','66vh','zoom']],cap:[['','そして、海の向こうの鬼ヶ島では――',.4],['rasetsu','人間どもよ。あの夜の借りを、返してもらう。',4.6]]},
  n05b:{bg:'radial-gradient(circle at 50% 45%,#7a5a1a,#140a08 78%)',fx:'rise',art:[['momo','36%','58vh','left'],['rasetsu_h','64%','62vh','right']],cap:[['','兄弟は神社の鳴釜の前に立ち、',.4],['','温羅をもう一度、深い眠りに封じた。',4.4]]},
  n06:{bg:'#000',fx:'stars',art:[['oni','50%','38vh','zoom',{dark:1}]],cap:[['','嵐の海の、さらに向こうから――'],['','赤い帆の鬼の船団が、静かに近づいていた。']]}};
-const ENDS={easy:{name:'END 1 ― ただいま',list:['n01','fw','e04','n02','n03a','n03'],hint:'「ふつう」でクリアすると、別のエンディングが見られます。'},
- normal:{name:'END 2 ― きびだんごの祭り',list:['n01','fw','e04','n02','n03a','n03','e06','n04'],hint:'「むずかしい」でクリアすると、本当の結末が…'},
+const ENDS={easy:{name:'END 1 ― ただいま',list:['n01','fw','e04b','n02','n03a','n03w'],hint:'「ふつう」でクリアすると、別のエンディングが見られます。'},
+ normal:{name:'END 2 ― きびだんごの祭り',list:['n01','fw','e04b','n02','n03a','n03w','e06','n04f'],hint:'「むずかしい」でクリアすると、本当の結末が…'},
  sad:{name:'END 4 ― 兄の背中',list:['s02','n01','s03'],post:'s04',hint:'もう一度、温羅との戦いに挑んでみよう。……今度は、二人で。'},
- hard:{name:'TRUE END ― 日本一の兄弟',list:['n01','fw','e04','n02','n05','n05b','e09','n04'],post:'n06',hint:''}};
+ hard:{name:'TRUE END ― 日本一の兄弟',list:['n01','fw','e04b','n02','n05','n05b','e09','n04f'],post:'n06',hint:''}};
 
 const ART=['rasetsu_h','genzo','ura','momo','inu','saru','kiji','kiji_w','rasetsu','rasetsu_o','goki','hyoga','jiji','baba','dango','oni'];
 let artLoaded=false;function preloadEnding(){if(artLoaded)return;artLoaded=true;ART.forEach(k=>{const i=new Image();i.src='ending/'+k+'.webp';});}
