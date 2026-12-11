@@ -133,7 +133,7 @@ button{font:inherit;cursor:pointer;border:0}
 #touch{position:fixed;inset:0;z-index:12;pointer-events:none}
 #touch .zone{position:absolute;pointer-events:auto}
 #joyZone{left:0;bottom:0;width:42%;height:62%}
-#camZone{right:0;top:0;width:58%;height:100%}
+#camZone{right:0;top:calc(58px + var(--st));width:58%;bottom:0}
 #joy{position:absolute;width:120px;height:120px;border-radius:50%;border:3px solid rgba(255,255,255,.45);background:rgba(0,0,0,.18);display:none}
 #joy i{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.75)}
 .tb{position:absolute;pointer-events:auto;border-radius:50%;background:rgba(30,20,34,.55);border:3px solid rgba(255,255,255,.7);color:#fff;font-weight:900;font-size:13px;display:grid;place-items:center;touch-action:none}
@@ -1637,7 +1637,7 @@ function gameOver(why){if(state!=='play')return;state='over';unlockPointer();sto
  setTimeout(()=>{if(!GO)return;$('ko').querySelector('b').textContent=txt;$('ko').classList.add('on');sfx('heavy');shake=.5;},1000);
  setTimeout(()=>{if(!GO)return;$('ko').classList.remove('on');},2900);
  setTimeout(()=>showOv(`<h2 class="dg">${typeof why==='string'?why:CC().mode==='escape'?'ゲンゾウは倒れた…':'桃太郎は倒れた…'}</h2><p>撃破数 ${KO}。きびだんご（B）でこまめに回復しよう。</p><div class="row" style="justify-content:center">${CP&&CP.ch===CH?`<button class="btn" data-a="cp">${CP.stage==='ura'?'温羅戦から再開':'総大将の前から再開'}</button>`:''}<button class="btn${CP&&CP.ch===CH?' sub':''}" data-a="retry">${CP&&CP.ch===CH?'最初から':'もう一度'}</button><button class="btn sub" data-a="title">タイトルへ</button></div>`),3200);}
-function pauseGame(){if(state!=='play'||paused)return;paused=true;unlockPointer();stopBgm();showOv(`<h2 class="dg">一時停止</h2><p class="note">難易度：${D.name}</p>${soundHtml()}${HELP}<div class="row" style="justify-content:center"><button class="btn" data-a="resume">再開</button><button class="btn sub" data-a="title">タイトルへ</button></div>`);}
+function pauseGame(){if(state!=='play'||paused)return;paused=true;unlockPointer();stopBgm();showOv(`<h2 class="dg">一時停止</h2><p class="note">難易度：${D.name}</p><div class="row" style="justify-content:center"><button class="btn" data-a="resume">再開</button><button class="btn sub" data-a="title">タイトルへ</button></div>${soundHtml()}${TOUCH?'':HELP}`);}
 $('pauseBtn').addEventListener('click',pauseGame);
 
 /* ---------- ending movie ---------- */
