@@ -147,7 +147,7 @@ button{font:inherit;cursor:pointer;border:0}
 #tJmp{width:50px;height:50px;right:calc(196px + var(--sr));bottom:calc(22px + var(--sb))}
 #tGun{width:50px;height:50px;right:calc(188px + var(--sr));bottom:calc(84px + var(--sb))}
 #tDan{width:50px;height:50px;right:calc(178px + var(--sr));bottom:calc(144px + var(--sb))}
-#tLink{width:58px;height:58px;right:calc(206px + var(--sr));top:calc(132px + var(--st));background:rgba(60,160,190,.6)}
+#tLink{width:58px;height:58px;right:calc(206px + var(--sr));top:calc(132px + var(--st));background:rgba(60,160,190,.6)}#tLink.bro{transform:scale(1.5);box-shadow:0 0 0 3px #fff,0 0 26px 6px #ffd040;animation:bropulse .8s infinite;font-weight:900;z-index:5}@keyframes bropulse{50%{box-shadow:0 0 0 3px #fff,0 0 40px 14px #ff9fc0}}
 #tGive{width:76px;height:76px;left:50%;bottom:calc(40px + var(--sb));transform:translateX(-50%);border-radius:18px;background:rgba(255,92,147,.85)}
 .tbud{position:absolute;pointer-events:auto;width:52px;height:52px;border-radius:12px;overflow:hidden;border:3px solid #fff;top:calc(152px + var(--st))}
 .tbud img{width:100%;height:100%;object-fit:cover}
@@ -241,7 +241,7 @@ function sfx(k){if(!AC||!SEG)return;const t=AC.currentTime;
  if(k==='hit'){if(t-lastHitS<.035)return;lastHitS=t;nz(t,.08,'bandpass',2000,1.1,1);tn(t,.13,'sine',170,50,1);nz(t,.035,'highpass',5200,1,.45);}
  else if(k==='heavy'){if(t-lastHitS<.02)return;lastHitS=t;nz(t,.26,'lowpass',1600,1,1.3,260);tn(t,.32,'sine',120,32,1.3);tn(t,.09,'square',260,70,.3);nz(t,.05,'highpass',4500,1,.5);duck(.35);}
  else if(k==='swing'){nz(t,.14,'bandpass',700,2.2,.55,4200);}
- else if(k==='ko'){nz(t,.9,'lowpass',900,1,1.6,80);tn(t,.8,'sine',95,28,1.6);tn(t,.25,'square',180,40,.35);
+ else if(k==='gameover'){nz(t,.9,'lowpass',900,1,1.6,80);tn(t,.8,'sine',95,28,1.6);tn(t,.25,'square',180,40,.35);
   for(const [f,v] of [[98,.55],[196,.28],[247,.16],[392,.1],[523,.05]])tn(t+.2,4,'sine',f,f*.985,v);
   [[330,.55],[262,.55],[220,1.6]].reduce((s0,[f,d])=>{const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,s0);g.gain.linearRampToValueAtTime(.32,s0+.06);g.gain.exponentialRampToValueAtTime(.001,s0+d);o.connect(g);g.connect(SEG);o.start(s0);o.stop(s0+d+.05);return s0+d*.92;},t+1.1);}
  else if(k==='big'){nz(t,.7,'lowpass',1000,1,1.4,110);tn(t,.6,'sine',85,26,1.5);tn(t,.18,'sawtooth',320,55,.35);duck(.7);}
@@ -1009,7 +1009,7 @@ function triggerBoss(){if(bossPhase)return;bossPhase=true;CP={ch:CH,stage:'boss'
  setObj('総大将 '+BOSSES.map(b=>b.name).join('・')+' を倒せ');toast('総大将 出現！',1.6);sfx('boss');
  dialog(heroR()&&C.mode==='final'?STORY_R.boss:STORY[CH].boss,()=>{if(C.mode==='fly')showHint('fly');});$('bossbar').classList.remove('hidden');}
 function CH5boss(){return CC().mode==='final'&&!GM.uraOn;}
-function hitBoss(b,d,src){if(!b.alive||b.downed||b.inv)return false;if(b.key==='ura'&&src==='nippon'&&!(finalEvt&&finalEvt.phase==='done'))return false;if(b.key==='ura'&&GM.armor&&src!=='bro'&&!(src==='nippon'&&finalEvt&&finalEvt.phase==='done')){const k=d*(src==='ally'?.9:src==='player'||src==='gun'?.6:.4)/(b.mhp/D.bhp)*560;GM.bro=Math.min(100,(GM.bro||0)+k);if(GM.bro>=100&&!GM.broReady){GM.broReady=1;sfx('mus');flash('#ffd040',.35);toast('兄弟の絆が満ちた！ 連携ボタン（F）で兄弟奥義！',2.4);setObj('連携ボタン（F）で 兄弟奥義・桃鬼一閃！');}d*=.15;if(Math.random()<.3)spark(b.x+rnd(-2,2),b.my+rnd(-1,1),b.z+rnd(-2,2),0xff9a3c,1.4);}if(b.y>2.6&&!(pl.fly&&Math.abs(b.y-pl.y)<5)&&['gun','kiji','nippon','saru'].indexOf(src)<0)return false;if(b.y<-1.5&&src!=='nippon')return false;
+function hitBoss(b,d,src){if(!b.alive||b.downed||b.inv)return false;if(b.key==='ura'&&src==='nippon'&&!(finalEvt&&finalEvt.phase==='done'))return false;if(b.key==='ura'&&GM.armor&&src!=='bro'&&!(src==='nippon'&&finalEvt&&finalEvt.phase==='done')){const k=d*(src==='ally'?.9:src==='player'||src==='gun'?.6:.4)/(b.mhp/D.bhp)*560;GM.bro=Math.min(100,(GM.bro||0)+k);if(GM.bro>=100&&!GM.broReady){GM.broReady=1;sfx('mus');flash('#ffd040',.35);toast('兄弟の絆が満ちた！ 光る「兄弟」ボタン（キーボードはF）で兄弟奥義！',2.4);setObj('光る「兄弟」ボタン（キーボードはF）で 兄弟奥義・桃鬼一閃！');}d*=.15;if(Math.random()<.3)spark(b.x+rnd(-2,2),b.my+rnd(-1,1),b.z+rnd(-2,2),0xff9a3c,1.4);}if(b.y>2.6&&!(pl.fly&&Math.abs(b.y-pl.y)<5)&&['gun','kiji','nippon','saru'].indexOf(src)<0)return false;if(b.y<-1.5&&src!=='nippon')return false;
  if(b.guard&&src!=='nippon'&&Math.abs(angDiff(Math.atan2(pl.x-b.x,pl.z-b.z),b.yaw))<1.2){d*=.08;spark(b.x+Math.sin(b.yaw),1.6,b.z+Math.cos(b.yaw),0xe8f0ff,2.4);if(src==='gun'){const a=Math.atan2(pl.x-b.x,pl.z-b.z);shoot({x:b.x,y:1.3,z:b.z,vx:Math.sin(a)*30,vz:Math.cos(a)*30,l:1,dmg:12,from:'enemy',c:0xe8f0ff,w:.2,h:.2,d:.7,r:.9});}}if(b.key==='clone'){b.hp=0;b.alive=false;rmBoss(b);burst(b.x,1,b.z,12,0xa6ff3b,6);return true;}
  if(src==='player'&&pl.power>0)d*=1;d*=b.vuln>0?2:1;if(b.key==='ura'&&!(src==='nippon'&&finalEvt&&finalEvt.phase==='done')){const fl=b.mhp*(!GM.rasFree?.45:b.ph===3?.1:.25);if(b.hp-d<fl)d=Math.max(0,b.hp-fl);}b.hp-=d;b.flash=.1;burst(b.x,1.4+b.y,b.z,4,0xffffff,6,.14,.3);spark(b.x,1.6+b.y,b.z,0xffffff,2.2);sfx(d>=24?'heavy':'hit');musGain(src==='player'?.6:0);
  if(b.lockMin&&src!=='nippon'&&b.hp<b.lockMin)b.hp=b.lockMin;
@@ -1155,13 +1155,13 @@ function updHud(dt){hudT-=dt;
  if(hudT>0)return;hudT=.12;
  $('dangoN').textContent='🍡×'+pl.dango;$('ammoN').textContent='弾 '+pl.ammo;$('powN').textContent=pl.power>0?'力×2 '+Math.ceil(pl.power)+'s':'';
  {const af=allFull(),any=BUDS.some(b=>b.bond>=100),mx=BUDS.reduce((m,b)=>Math.max(m,b.bond),0);const fin=finalEvt&&finalEvt.phase==='nippon';
-  const lk=$('tLink');lk.textContent=af||fin?'日本一':'連携';lk.classList.toggle('ready',any||fin);lk.style.background=af||fin?'linear-gradient(#ffd36b,#ff8a3c)':`conic-gradient(rgba(126,240,255,.85) ${mx}%,rgba(30,20,34,.55) 0)`;
+  const lk=$('tLink');lk.textContent=af||fin?'日本一':'連携';lk.classList.toggle('ready',any||fin);lk.style.background=af||fin?'linear-gradient(#ffd36b,#ff8a3c)':`conic-gradient(rgba(126,240,255,.85) ${mx}%,rgba(30,20,34,.55) 0)`;const bro=(GM.broReady&&GM.armor)||(GM.uraOn&&finalEvt&&finalEvt.phase==='nippon');if(bro){lk.textContent='兄弟';lk.style.background='linear-gradient(#ffe08a,#ff6fa0)';}lk.classList.toggle('bro',!!bro);
   const lh=$('linkHint');const showH=!TOUCH&&(any||fin);lh.classList.toggle('hidden',!showH);if(showH)lh.textContent=af||fin?'F：日本一ノ太刀！':'F：'+BINFO[BUDS.find(b=>b.bond>=100).key].link+' OK';
   for(const b of BUDS){if(b.bond>=100&&!b.wf){b.wf=1;toast(NAMES[b.key]+' 連携OK！',1);sfx('get');vo(b.key,'full',1);}if(b.bond<100)b.wf=0;}
   const mm=$('tMus'),mr=pl.mus>=100;mm.classList.toggle('ready',mr);mm.style.background=mr?'linear-gradient(#ffe08a,#d9a441)':`conic-gradient(rgba(255,211,107,.9) ${pl.mus}%,rgba(30,20,34,.55) 0)`;
   const md=$('musReady');md.classList.toggle('hidden',!mr);if(mr)md.textContent=(TOUCH?'乱舞OK':'V：乱舞OK')+(pl.mus>=200?' ×2':'');}
  for(const b of BUDS){const n=$('bud_'+b.key);if(!n)continue;n.querySelector('.cd').style.height=(b.cd/BINFO[b.key].cd*100)+'%';n.querySelector('.bond i').style.width=b.bond+'%';n.classList.toggle('full',b.bond>=100);n.querySelector('.ctrl').style.height=(finalEvt&&finalEvt.phase==='ctrl'&&!b.freed?b.ctrl:0)+'%';}
- const bs=BOSSES.filter(b=>b.key!=='clone'&&(b.alive||b.downed));$('bossbar').innerHTML=(bossPhase?'':objBar())+(GM.armor||GM.broReady?`<div>兄弟の絆${GM.broReady?'（F で兄弟奥義！）':''}</div><div class="bar bro${GM.broReady?' full':''}"><i style="width:${GM.bro||0}%"></i></div>`:'')+bs.map(b=>`<div>${b.name}${b.rage?' 怒り':''}${b.vuln>0?' ／ スキ！':''}</div><div class="bar"><i style="width:${b.hp/b.mhp*100}%"></i></div>`).join('');
+ const bs=BOSSES.filter(b=>b.key!=='clone'&&(b.alive||b.downed));$('bossbar').innerHTML=(bossPhase?'':objBar())+(GM.armor||GM.broReady?`<div>兄弟の絆${GM.broReady?'（兄弟ボタンで兄弟奥義！）':''}</div><div class="bar bro${GM.broReady?' full':''}"><i style="width:${GM.bro||0}%"></i></div>`:'')+bs.map(b=>`<div>${b.name}${b.rage?' 怒り':''}${b.vuln>0?' ／ スキ！':''}</div><div class="bar"><i style="width:${b.hp/b.mhp*100}%"></i></div>`).join('');
  drawMini();}
 const mctx=$('mini').getContext('2d');
 function drawMini(){const W=132,s=W/(2*H);const X=x=>(-x+H)*s,Y=z=>(-z+H)*s;mctx.clearRect(0,0,W,W);
@@ -1531,7 +1531,7 @@ function throwToUra(){const b=BOSSES.find(x=>x.key==='ura'&&x.alive);if(!b)retur
   GM.rasFree=1;const a=addAlly(heroR()?'momo':'rasetsu',b.x+rnd(-3,3),b.z-7);pillarFx(a.x,a.z,0xffd040,2,3,30);
   dialog(heroR()?FREE_R:[['rasetsu_h','……温かい。この味……知っている。'],['rasetsu_h','あの夜からずっと、俺は炎の中にいた。……でも、もう一人じゃない。'],['rasetsu_h','桃太郎、いや、弟よ。一緒に戦わせてくれ！'],['momo','兄さん……！'],['dango','ラセツの光で、みんなの傷が治っていく！']],()=>{
    pl.hp=pl.mhp;BUDS.forEach(x=>{x.ko=0;x.m.root.rotation.z=0;x.bond=Math.min(100,x.bond+30);});ringFx(pl.x,pl.z,12,0xffd040,.6);
-   dialog(heroR()?ARMOR_R:[['ura','……小賢しい。ならば我が「業火の鎧」、砕けるものなら砕いてみよ。'],['dango','温羅が炎の鎧をまとった！ 攻撃がほとんど効かない…！'],['rasetsu_h','俺と一緒に戦え。二人の力を合わせれば、必ず届く！'],['dango','ラセツと一緒に攻撃すると「兄弟の絆」がたまるよ！ 満タンになったら連携ボタン（F）！']],()=>{finalEvt=null;b.inv=false;b.ph=2;GM.armor=1;GM.bro=0;setObj('温羅を攻撃して「兄弟の絆」をためろ');toast('業火の鎧！',1.4);showHint('armor');});});},500);}
+   dialog(heroR()?ARMOR_R:[['ura','……小賢しい。ならば我が「業火の鎧」、砕けるものなら砕いてみよ。'],['dango','温羅が炎の鎧をまとった！ 攻撃がほとんど効かない…！'],['rasetsu_h','俺と一緒に戦え。二人の力を合わせれば、必ず届く！'],['dango','ラセツと一緒に攻撃すると「兄弟の絆」がたまるよ！ 満タンになったら光る「兄弟」ボタン（キーボードはF）！']],()=>{finalEvt=null;b.inv=false;b.ph=2;GM.armor=1;GM.bro=0;setObj('温羅を攻撃して「兄弟の絆」をためろ');toast('業火の鎧！',1.4);showHint('armor');});});},500);}
 
 /* ---------- v14: checkpoint, hints, gallery, rewards, cannon, rasetsu mode, sad ending ---------- */
 let CP=null;
@@ -1559,7 +1559,7 @@ const HINTS={
  fly:['空中戦','キジタロウに乗って空を飛ぶ。機械鯉が水から跳ねた瞬間に、ジャンプボタンで急降下斬り！',HS+'<rect x="0" y="80" width="200" height="30" fill="#1e5a6a"/><path d="M40 80 Q90 10 140 80" stroke="#d7263d" stroke-width="3" fill="none" stroke-dasharray="4 4"/><ellipse cx="90" cy="40" rx="14" ry="7" fill="#d7263d"/><circle cx="90" cy="14" r="6" fill="#ff9fc0"/><path d="M90 20 V30" stroke="#ffd040" stroke-width="3"/><text x="150" y="30" fill="#ffd040">ジャンプで</text><text x="150" y="44" fill="#ffd040">急降下斬り</text></svg>'],
  ship:['嵐の甲板','甲板が傾くと体がすべる。大波の警告が出たらマストのそば（青い輪）へ。鉤縄を切るか、大砲（E）で敵の船を沈めよう。',HS+'<rect x="70" y="6" width="60" height="98" fill="#6a4a30"/><circle cx="100" cy="36" r="14" fill="none" stroke="#6fe3ff" stroke-width="3"/><circle cx="100" cy="36" r="3" fill="#5a3a22"/><rect x="10" y="60" width="34" height="40" fill="#2a1a1a"/><path d="M44 70 L70 72" stroke="#c8a060" stroke-width="2"/><path d="M52 64 L62 78 M62 64 L52 78" stroke="#ff3040" stroke-width="2"/><rect x="128" y="76" width="18" height="6" fill="#222"/><text x="160" y="80" fill="#fff">大砲</text></svg>'],
  crumble:['崩れる島','島の外側から地面が崩れていく。急いで拠点を制圧しよう。',HS+'<rect x="20" y="10" width="160" height="90" fill="none" stroke="#ff4020" stroke-width="4"/><rect x="50" y="26" width="100" height="58" fill="#2b2526"/><path d="M28 55 H46 M40 49 L47 55 L40 61 M172 55 H154 M160 49 L153 55 L160 61" stroke="#ff7a40" stroke-width="3" fill="none"/><circle cx="100" cy="55" r="5" fill="#ff9fc0"/></svg>'],
- armor:['業火の鎧','温羅に攻撃がほとんど効かない。仲間と一緒に攻撃して「兄弟の絆」ゲージをためよう。満タンで連携ボタン（F）の兄弟奥義！',HS+'<circle cx="100" cy="34" r="22" fill="#6a1a1a" stroke="#ff7a20" stroke-width="4"/><circle cx="74" cy="82" r="6" fill="#f0eef6"/><circle cx="126" cy="82" r="6" fill="#ff9fc0"/><rect x="40" y="96" width="120" height="8" fill="#333"/><rect x="40" y="96" width="84" height="8" fill="#ffd040"/><text x="100" y="92" text-anchor="middle" fill="#fff">兄弟の絆</text></svg>']};
+ armor:['業火の鎧','温羅に攻撃がほとんど効かない。仲間と一緒に攻撃して「兄弟の絆」ゲージをためよう。満タンで光る「兄弟」ボタン（キーボードはF）の兄弟奥義！',HS+'<circle cx="100" cy="34" r="22" fill="#6a1a1a" stroke="#ff7a20" stroke-width="4"/><circle cx="74" cy="82" r="6" fill="#f0eef6"/><circle cx="126" cy="82" r="6" fill="#ff9fc0"/><rect x="40" y="96" width="120" height="8" fill="#333"/><rect x="40" y="96" width="84" height="8" fill="#ffd040"/><text x="100" y="92" text-anchor="middle" fill="#fff">兄弟の絆</text></svg>']};
 function showHint(k){save.hints=save.hints||{};if(!HINTS[k]||save.hints[k])return;save.hints[k]=1;writeSave();const h=HINTS[k];paused=true;unlockPointer();
  const el=$('hint');el.innerHTML=`<div class="hc"><b>${h[0]}</b>${h[2]}<p>${h[1]}</p><button class="btn" id="hintOk">わかった</button></div>`;el.classList.remove('hidden');const t0=performance.now();
  $('hintOk').onclick=()=>{if(performance.now()-t0<600)return;el.classList.add('hidden');paused=false;lockPointer();};}
@@ -1598,12 +1598,12 @@ const STORY_R={intro:[['dango','ここが鬼ヶ島の中心炉……。回廊を
 const URA_R=[['shadow','……まだだ。俺は消えん……温羅よ、目覚めよ！'],['ura','……器が二つ。弱き方を、もらうとしよう。'],['momo','うわぁっ……！ 体が、引っぱられる……！'],['rasetsu_h','桃太郎ッ！！'],['ura','鬼の子よ、そこで弟が燃え尽きるのを見ているがいい。']];
 const ROAR_R=[['ura','――これが、千年の怒りだ。'],['dango','みんな吹き飛ばされた！ イヌタロウたちが動けない！'],['rasetsu_h','くっ……あの夜と同じだ……炎の中で、何もできずに……'],['momo','……兄さん……聞こえる……？'],['momo','ぼく、ずっと……兄さんに会いたかったんだ……'],['jiji','（通信）ラセツ、頼む……桃太郎を連れて帰ってきてくれ！'],['rasetsu_h','……今度は、俺が連れ出す番だ。'],['dango','温羅の中に桃太郎がいる！ 最後のきびだんごを温羅に投げて、桃太郎に届けて！']];
 const FREE_R=[['momo','……おばあちゃんのだんごの味だ。'],['momo','兄さん、迎えに来てくれたんだね。'],['rasetsu_h','ああ。……一緒に帰るぞ、弟よ。'],['dango','桃太郎の光で、みんなの傷が治っていく！']];
-const ARMOR_R=[['ura','……小賢しい。ならば我が「業火の鎧」、砕けるものなら砕いてみよ。'],['dango','温羅が炎の鎧をまとった！ 攻撃がほとんど効かない…！'],['momo','兄さんと一緒なら、きっと届く！'],['dango','桃太郎と一緒に攻撃すると「兄弟の絆」がたまるよ！ 満タンになったら連携ボタン（F）！']];
+const ARMOR_R=[['ura','……小賢しい。ならば我が「業火の鎧」、砕けるものなら砕いてみよ。'],['dango','温羅が炎の鎧をまとった！ 攻撃がほとんど効かない…！'],['momo','兄さんと一緒なら、きっと届く！'],['dango','桃太郎と一緒に攻撃すると「兄弟の絆」がたまるよ！ 満タンになったら光る「兄弟」ボタン（キーボードはF）！']];
 const PH2_HEAD=[['ura','おのれ……おのれ人の子らよ！ 千年の業火で、この地すべてを灰にしてくれる！'],['dango','温羅が最後の力をためてる！ 島ごと燃やす気だよ！']];
 const PH2_PRE=PH2_HEAD.concat([['rasetsu_h','桃太郎、まだ一つだけ技がある。俺とお前、そして三匹の力をひとつにすれば――'],['momo','（でも……兄さんを、もう危ない目にあわせたくない……）']]);
-const PH2_TOGETHER=[['momo','……うん。兄さん、一緒に行こう！'],['inu','オレたちの力も使え！'],['saru','ボクのも。全部持ってって。'],['kiji','総員、桃太郎に力を集めろ！'],['dango','みんなの絆がひとつになった！ 連携ボタン（F）で、兄弟の日本一ノ太刀を！']];
-const PH2_R=PH2_HEAD.concat([['momo','兄さん、まだ終わってないよ。ぼくたちには、まだ一つだけ技がある。'],['inu','オレたちの力も使え！'],['saru','ボクのも。全部持ってって。'],['kiji','総員、二人に力を集めろ！'],['dango','みんなの絆がひとつになった！ 連携ボタン（F）で、兄弟の日本一ノ太刀を！']]);
-const ph2Go=()=>{BUDS.forEach(x=>x.bond=100);setObj('連携ボタン（F）で 日本一ノ太刀・兄弟一閃！');};
+const PH2_TOGETHER=[['momo','……うん。兄さん、一緒に行こう！'],['inu','オレたちの力も使え！'],['saru','ボクのも。全部持ってって。'],['kiji','総員、桃太郎に力を集めろ！'],['dango','みんなの絆がひとつになった！ 光る「兄弟」ボタン（キーボードはF）で、兄弟の日本一ノ太刀を！']];
+const PH2_R=PH2_HEAD.concat([['momo','兄さん、まだ終わってないよ。ぼくたちには、まだ一つだけ技がある。'],['inu','オレたちの力も使え！'],['saru','ボクのも。全部持ってって。'],['kiji','総員、二人に力を集めろ！'],['dango','みんなの絆がひとつになった！ 光る「兄弟」ボタン（キーボードはF）で、兄弟の日本一ノ太刀を！']]);
+const ph2Go=()=>{BUDS.forEach(x=>x.bond=100);setObj('光る「兄弟」ボタン（キーボードはF）で 日本一ノ太刀・兄弟一閃！');};
 
 /* ---------- flow ---------- */
 function startChapter(n,cp){resetGO();$('hint').classList.add('hidden');$('choice').classList.add('hidden');if(!cp)CP=null;CINE=0;CINEb=null;$('ko').classList.remove('win','on');CH=n;DL.length=0;ZONES.forEach(z=>scene.remove(z.m));ZONES.length=0;seenOni={};guardTip=0;const C=CHAPTERS[n-1];if(C.mode==='final')preloadEnding();hideOv();clearWorld();GM={};scene.fog=new T.Fog(C.fog,40,LOW?110:150);hemi.intensity=.95;WINDMILLS.length=0;buildWorld(C);
@@ -1629,7 +1629,7 @@ function chapterClear(){state='result';unlockPointer();const r=rankOf();save.cle
 let GO=null;
 function resetGO(){GO=null;renderer.domElement.style.transition='none';renderer.domElement.style.filter='';$('ko').classList.remove('on');$('hurt').style.opacity=0;}
 function gameOver(why){if(state!=='play')return;state='over';unlockPointer();stopBgm();
- const txt=typeof why==='string'?'失敗…':'力尽きた…';GO={t:0,fall:typeof why!=='string'};sfx('ko');hitStop=.3;shake=1.2;flash('#ffffff',.5);
+ const txt=typeof why==='string'?'失敗…':'力尽きた…';GO={t:0,fall:typeof why!=='string'};sfx('gameover');hitStop=.3;shake=1.2;flash('#ffffff',.5);
  burst(pl.x,1,pl.z,40,0xff5c93,10,.3);ringFx(pl.x,pl.z,6,0xff3040,.6);$('hud').classList.add('hidden');$('touch').classList.add('hidden');
  const cv=renderer.domElement;cv.style.transition='filter 1.8s ease';requestAnimationFrame(()=>{cv.style.filter='grayscale(.85) brightness(.72) contrast(1.1)';});$('hurt').style.opacity=1;
  setTimeout(()=>{if(!GO)return;BUDS.forEach((b,i)=>setTimeout(()=>{if(GO)vo(b.key,b.key==='inu'?'howl':'down',1);},i*260));},650);
